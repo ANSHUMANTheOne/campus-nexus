@@ -1,0 +1,201 @@
+WEBVTT
+
+1
+00:00:00.090 --> 00:00:02.957
+Campus Nexus A working classroom circuit
+
+2
+00:00:02.977 --> 00:00:06.075
+prototype that connects everyday equipment into
+
+3
+00:00:06.095 --> 00:00:07.329
+one clear view
+
+4
+00:00:09.103 --> 00:00:11.793
+A prominent clock spans two screens
+
+5
+00:00:12.080 --> 00:00:14.680
+with local controls always within reach
+
+6
+00:00:17.090 --> 00:00:20.631
+Data brings temperature ambient light power
+
+7
+00:00:20.802 --> 00:00:22.048
+and energy into view
+
+8
+00:00:23.103 --> 00:00:24.543
+Back returns to the clock
+
+9
+00:00:26.095 --> 00:00:28.362
+The FireBeetle runs the firmware and
+
+10
+00:00:28.382 --> 00:00:30.626
+coordinates every connected component
+
+11
+00:00:31.078 --> 00:00:33.869
+Two displays share SPI wiring with
+
+12
+00:00:33.889 --> 00:00:35.658
+separate controls for each panel
+
+13
+00:00:36.103 --> 00:00:38.403
+The thermistor and ten kilo ohm
+
+14
+00:00:38.423 --> 00:00:40.404
+resistor provide the temperature reading
+
+15
+00:00:41.116 --> 00:00:43.570
+The light sensor measures the brightness
+
+16
+00:00:43.590 --> 00:00:44.966
+inside the classroom
+
+17
+00:00:46.103 --> 00:00:47.913
+The door contact signals when the
+
+18
+00:00:47.933 --> 00:00:49.644
+door opens and closes
+
+19
+00:00:51.116 --> 00:00:53.751
+HuskyLens connects the vision interface to
+
+20
+00:00:53.771 --> 00:00:55.237
+the occupancy check
+
+21
+00:00:56.083 --> 00:00:58.403
+The buttons provide direct control including
+
+22
+00:00:58.423 --> 00:01:00.675
+Data Room Empty and Back
+
+23
+00:01:01.103 --> 00:01:03.325
+The potentiometer supplies a test power
+
+24
+00:01:03.345 --> 00:01:04.721
+reading for the smartboard
+
+25
+00:01:06.103 --> 00:01:08.458
+The LED represents the controlled load
+
+26
+00:01:08.784 --> 00:01:10.417
+Its resistor limits current
+
+27
+00:01:11.084 --> 00:01:12.672
+Breadboard and wiring bring it together
+
+28
+00:01:12.872 --> 00:01:14.965
+Contest parts total ninety eight dollars
+
+29
+00:01:14.996 --> 00:01:15.704
+twenty cents
+
+30
+00:01:16.116 --> 00:01:17.861
+The door opens A check is
+
+31
+00:01:17.881 --> 00:01:19.953
+requested as the student enters
+
+32
+00:01:22.103 --> 00:01:23.733
+The student takes a seat The
+
+33
+00:01:23.753 --> 00:01:25.846
+classroom continues operating while it is
+
+34
+00:01:25.866 --> 00:01:26.610
+in use
+
+35
+00:01:29.090 --> 00:01:30.994
+Now the student stands walks out
+
+36
+00:01:31.384 --> 00:01:32.566
+and closes the door
+
+37
+00:01:35.103 --> 00:01:36.642
+Once the room is clear the
+
+38
+00:01:36.662 --> 00:01:39.675
+console starts its fifteen second countdown
+
+39
+00:01:50.103 --> 00:01:51.286
+The load turns off
+
+40
+00:01:52.103 --> 00:01:53.797
+When the lights turn on the
+
+41
+00:01:53.817 --> 00:01:55.811
+ambient light sensor responds
+
+42
+00:01:57.103 --> 00:01:58.977
+Six eighteen watt fixtures running for
+
+43
+00:01:58.997 --> 00:02:01.117
+two hours give an estimated zero
+
+44
+00:02:01.137 --> 00:02:03.969
+point two one six kilowatt hours
+
+45
+00:02:08.090 --> 00:02:10.793
+When daylight makes the reading ambiguous
+
+46
+00:02:11.041 --> 00:02:13.573
+the status becomes uncertain and the
+
+47
+00:02:13.593 --> 00:02:15.278
+lighting estimate pauses
+
+48
+00:02:16.103 --> 00:02:19.305
+Campus Nexus Connect the classroom Measure
+
+49
+00:02:19.325 --> 00:02:21.856
+the impact Build a smarter school
+
+50
+00:02:21.876 --> 00:02:24.038
+from the technology already there

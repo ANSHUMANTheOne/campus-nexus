@@ -1,0 +1,1815 @@
+{
+  "format": "velxio-project",
+  "version": 1,
+  "exportedAt": "2026-12-05T07:31:06.755Z",
+  "name": "campus-nexus-smart-classroom-retrofit-node",
+  "boards": [
+    {
+      "id": "dfrobot-firebeetle2-esp32e",
+      "boardKind": "dfrobot-firebeetle2-esp32e",
+      "x": 329.26789615404147,
+      "y": -170.31719419465173,
+      "activeFileGroupId": "group-dfrobot-firebeetle2-esp32e",
+      "languageMode": "arduino",
+      "serialBaudRate": 0,
+      "libraries": [
+        "Adafruit SSD1306"
+      ]
+    }
+  ],
+  "fileGroups": {
+    "group-dfrobot-firebeetle2-esp32e": [
+      {
+        "name": "classroom-scene-reference.html",
+        "content": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Campus Nexus · Teacher console</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;width:100%;height:100%;overflow:hidden;background:#142b31;color:#e9f3ef;font:14px system-ui,sans-serif}\n#stage,#stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}\nheader{position:absolute;z-index:3;top:14px;left:14px;right:14px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;pointer-events:none}\n.heading,.views,.status{background:#132a31ed;border:1px solid #91bdb060;border-radius:10px;padding:9px 12px;pointer-events:auto}\n.heading h1{font-size:clamp(16px,3vw,25px);letter-spacing:-.035em;margin:0 0 2px}.heading p{color:#b9d2cc;margin:0;font-size:12px}\n.views{display:flex;gap:4px;padding:4px}button{font:inherit;cursor:pointer}\n.views button{border:0;border-radius:6px;padding:8px 10px;background:transparent;color:#e9f3ef;white-space:nowrap}\n.views button[aria-pressed=true]{background:#a9dfc3;color:#173233;font-weight:700}\n.views button:focus-visible,.hit:focus-visible{outline:2px solid #baffd7;outline-offset:3px}\n.status{position:absolute;z-index:3;left:14px;bottom:14px;padding:7px 10px;font-size:12px;color:#daebe6;max-width:calc(100% - 28px)}\n.status::before{content:\"\";display:inline-block;width:6px;height:6px;background:#cfb278;border-radius:50%;margin-right:6px}\n.status[data-live=true]::before{background:#8ceab7}\n.hit{position:absolute;z-index:2;transform:translate(-50%,-50%);border:0;border-radius:7px;background:transparent;min-width:28px;min-height:25px;color:transparent}\n.hit:hover{background:#a7f9d823;box-shadow:0 0 0 1px #b8e6d4}.hit[hidden]{display:none}\n@media(max-width:540px){header{left:7px;right:7px;top:7px}.heading{padding:6px 8px}.heading p{font-size:10px}.views button{font-size:11px;padding:7px}.status{left:7px;bottom:7px}}\n</style>\n<div id=\"stage\"></div>\n<header>\n  <div class=\"heading\"><h1>Campus Nexus</h1><p id=\"caption\">Console on the teacher’s desk · front left</p></div>\n  <nav class=\"views\" aria-label=\"Camera\">\n    <button id=\"room\" aria-pressed=\"true\">Classroom</button>\n    <button id=\"device\" aria-pressed=\"false\">Desk console</button>\n  </nav>\n</header>\n<div class=\"status\" id=\"status\" role=\"status\">Press Run to start the screens</div>\n<script type=\"module\">\nconst stage=document.querySelector('#stage');\nconst status=document.querySelector('#status');\ntry {\n  const [T,info]=await Promise.all([\n    import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),velxio.ready()\n  ]);\n  const scene=new T.Scene();\n  const renderer=new T.WebGLRenderer({antialias:true});\n  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));\n  renderer.setClearColor(0x26464c);\n  renderer.outputColorSpace=T.SRGBColorSpace;\n  stage.append(renderer.domElement);\n  const camera=new T.PerspectiveCamera(43,1,.01,80);\n  scene.add(new T.HemisphereLight(0xf3fff1,0x789198,2.05));\n  const sun=new T.DirectionalLight(0xffebc9,2.3);\n  sun.position.set(3,8,5);scene.add(sun);\n\n  const materials=new Map();\n  function matte(color){\n    if(!materials.has(color)) materials.set(color,new T.MeshStandardMaterial({color,roughness:.74}));\n    return materials.get(color);\n  }\n  function box(parent,x,y,z,w,h,d,color) {\n    const m=new T.Mesh(new T.BoxGeometry(w,h,d),color?.isMaterial?color:matte(color));\n    m.position.set(x,y,z);parent.add(m);return m;\n  }\n  function text(parent,words,x,y,z,w,h,color,fill=null) {\n    const image=document.createElement('canvas');image.height=160;image.width=Math.round(160*w/h);\n    const ctx=image.getContext('2d');\n    if(fill){ctx.fillStyle=fill;ctx.fillRect(0,0,image.width,image.height);}\n    ctx.fillStyle=color;ctx.font='650 92px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';\n    ctx.fillText(words,image.width/2,81,image.width-16);\n    const map=new T.CanvasTexture(image);map.colorSpace=T.SRGBColorSpace;\n    const material=new T.MeshBasicMaterial({map,transparent:!fill,depthWrite:!!fill,toneMapped:false});\n    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),material);\n    mesh.position.set(x,y,z);parent.add(mesh);return mesh;\n  }\n  const b=(...args)=>box(scene,...args);\n  b(0,-.23,0,10.8,.45,8.0,0x25373b);\n  b(0,.002,0,10.74,.045,7.94,0xba9b7b);\n  b(0,1.68,-3.93,10.74,3.34,.16,0xf0ece0);\n  b(0,.47,-3.835,10.73,.89,.03,0xa6c1b2);\n  b(-5.30,1.26,-.86,.16,2.52,6.00,0xd8dfd5);\n  b(-5.20,.45,-.86,.025,.87,5.99,0x8ead9f);\n  for(let i=-4;i<=4;i++) b(i*1.15,.027,0,.012,.004,7.90,0xa9866a);\n  for(let i=-3;i<=3;i++) b(0,.027,i*1.11,10.71,.004,.012,0x9d7b62);\n\n  // Front wall: adjacent interactive board and writing board.\n  b(-1.68,1.98,-3.805,2.67,1.54,.13,0x293b40);\n  b(-1.68,2.00,-3.729,2.49,1.35,.028,0x243d47);\n  text(scene,'SMARTBOARD',-1.68,2.00,-3.711,1.46,.34,'#c4dfda');\n  b(1.40,1.98,-3.804,2.97,1.54,.105,0xaebfbc);\n  b(1.40,1.98,-3.743,2.81,1.38,.025,0xf2f4ed);\n  b(1.40,1.27,-3.69,2.85,.043,.13,0x8da49e);\n  text(scene,'WHITEBOARD',1.40,2.04,-3.723,1.30,.28,'#607a77');\n  for(const z of [-2.6,-1.54,-.48]){\n    b(-5.194,1.72,z,.045,1.0,.93,0x88b4b8);\n    b(-5.156,1.50,z,.06,.054,.93,0xcde3db);\n  }\n\n  function studentDesk(x,z) {\n    b(x,.735,z,1.50,.075,.63,0xd7b08f);\n    for(const dx of [-.65,.65]) for(const dz of [-.24,.24]) b(x+dx,.36,z+dz,.061,.71,.061,0x526467);\n    b(x,.431,z+.61,.56,.075,.48,0x55817d);\n    b(x,.64,z+.815,.55,.39,.057,0x55817d);\n    for(const dx of [-.21,.21]) for(const dz of [-.15,.15]) b(x+dx,.21,z+.60+dz,.044,.41,.044,0x4b6465);\n  }\n  for(const x of [-3.10,-.25,2.63]) for(const z of [-.65,1.02,2.66]) studentDesk(x,z);\n\n  // The enclosure sits on the teacher-facing edge of the front-left desk.\n  const deskX=-3.70,deskZ=-2.58,deskTop=.805;\n  b(deskX,.755,deskZ,1.84,.10,.82,0xbf946f);\n  b(deskX,.386,deskZ-.34,1.70,.70,.095,0x476f70);\n  for(const x of [-.79,.79]) b(deskX+x,.38,deskZ,.105,.72,.72,0x527e7b);\n  b(deskX-.41,deskTop+.018,deskZ-.08,.29,.032,.22,0x496d72);\n  b(deskX-.41,deskTop+.038,deskZ-.08,.285,.008,.215,0xdad5c0);\n  const chair=new T.Group();scene.add(chair);chair.position.set(deskX-.38,0,deskZ+.66);\n  box(chair,0,.44,0,.49,.09,.48,0x446e6d);\n  box(chair,0,.67,.23,.49,.47,.075,0x446e6d);\n  for(const x of [-.18,.18])for(const z of [-.16,.16])box(chair,x,.22,z,.065,.44,.065,0x455c61);\n\n  const product=new T.Group();scene.add(product);\n  product.position.set(deskX+.57,deskTop+.069,deskZ+.20);\n  product.rotation.set(-.095,.10,0);\n  const caseBody=0x263e46,front=0x334e55,edge=0x718b86;\n  box(product,0,-.056,-.018,.217,.009,.056,0x192e35);\n  box(product,0,0,-.016,.224,.111,.049,caseBody);\n  box(product,0,0,.0095,.219,.106,.007,edge);\n  box(product,0,0,.0138,.214,.103,.0035,front);\n  box(product,0,.054,-.014,.222,.004,.044,0x3d5860);\n  text(product,'CAMPUS NEXUS',0,.0417,.0165,.097,.013,'#d7ece2');\n  const displays=info.parts.filter(p=>p.display&&p.type.includes('ili9488'));\n  // 480:320 active face, with an 88.9 mm diagonal.\n  const displayWidth=.0740, displayHeight=.0493;\n  function mountScreen(part,x) {\n    box(product,x,.011,.0168,.081,.055,.0032,0x12252d);\n    const canvas=part?velxio.display(part.id,{fps:12}):null;\n    const map=canvas?new T.CanvasTexture(canvas):null;\n    if(map){\n      map.magFilter=T.NearestFilter;map.colorSpace=T.SRGBColorSpace;\n      if(canvas.width<canvas.height){map.center.set(.5,.5);map.rotation=-Math.PI/2;}\n    }\n    const surface=new T.Mesh(new T.PlaneGeometry(displayWidth,displayHeight),new T.MeshBasicMaterial(map?{map,toneMapped:false}:{color:0x0d1d24}));\n    surface.position.set(x,.011,.0188);product.add(surface);\n    if(map)velxio.on('display:'+part.id,()=>{map.needsUpdate=true});\n  }\n  mountScreen(displays[1],-.049);\n  mountScreen(displays[0],.049);\n\n  const hardware=[\n    ['Lights ON', 'ON', -.080,-.027, 0x86ceb0,'pushbutton_1795724778496_l9wqc80mt'],\n    ['Lights OFF','OFF',-.045,-.027,0xb8c5c8,'pushbutton_1795725384361_x3e47g8jg'],\n    ['Data / Back','DATA / BACK',-.006,-.027,0xaed2ee,'pushbutton_1795725390061_j9ubtm030'],\n    ['Empty / Cancel','EMPTY / CANCEL',.059,-.027,0xdcc08c,'pushbutton_1795725396060_1b510re2d'],\n    ['Good','GOOD',-.053,-.043,0x87c5ac,'pushbutton_1795725416628_fpyxuva8c'],\n    ['Okay','OKAY',.005,-.043,0xa7bdcf,'pushbutton_1795725422543_tjhdx16z1'],\n    ['Need support','NEED SUPPORT',.059,-.043,0xc3b1d4,'pushbutton_1795725428143_p0rjvml79'],\n  ];\n  let active=false,simTime=0,view='room';\n  const keys=new Map();\n  const interactives=hardware.map(([label,legend,x,y,color,id])=>{\n    box(product,x-.009,y,.0165,.012,.010,.002,0x14262e);\n    const cap=box(product,x-.009,y,.019,.010,.008,.005,color);\n    const pillWidth=legend.length>10?.043:legend.length>5?.038:.017;\n    text(product,legend,x+.003+pillWidth/2,y,.0161,pillWidth,.0067,'#e9f2ed');\n    const hit=document.createElement('button');\n    hit.className='hit';hit.textContent=label;hit.title=label;hit.hidden=true;\n    hit.onclick=()=>{\n      if(!active){status.textContent='Press Run before using the console';return;}\n      if(keys.has(id)||!info.parts.some(p=>p.id===id))return;\n      keys.set(id,simTime+.27);cap.position.z=.0168;velxio.press(id);\n    };\n    document.body.append(hit);\n    return{cap,hit,id,center:new T.Vector3(x+.003,y,.025),width:pillWidth+.023};\n  });\n  const resetKeys=()=>{for(const item of interactives){if(keys.has(item.id))velxio.release(item.id);item.cap.position.z=.019;}keys.clear();};\n  window.addEventListener('pagehide',resetKeys);\n  velxio.on('reset',resetKeys);\n\n  const lampMaterial=new T.MeshStandardMaterial({color:0xd4e2d6,emissive:0xffdf98,emissiveIntensity:.03});\n  b(.6,3.10,-3.75,4.40,.075,.055,lampMaterial);\n  const wash=new T.PointLight(0xffe8aa,0,9,2);\n  wash.position.set(.6,2.92,-3.66);scene.add(wash);\n  const demoLamp=info.parts.find(p=>p.type==='led');\n  velxio.onFrame(f=>{\n    if(active!==f.running){\n      active=f.running;status.dataset.live=String(active);\n      status.textContent=active?'Live ESP32 · desk buttons control the circuit':'Press Run to start the screens';\n      if(!active)resetKeys();\n    }\n    simTime=f.t??0;\n    if(!f.running)return;\n    for(const item of interactives)if(keys.has(item.id)&&simTime>=keys.get(item.id)){\n      keys.delete(item.id);item.cap.position.z=.019;velxio.release(item.id);\n    }\n    const lit=f.parts[demoLamp?.id]?.on;\n    lampMaterial.emissiveIntensity=lit?.54:.03;\n    wash.intensity=lit?29:0;\n  });\n\n  const look=product.position.clone().add(new T.Vector3(0,-.004,.012));\n  const views={\n    room:[new T.Vector3(7.2,6.0,9.7),new T.Vector3(-.65,1.0,-.68)],\n    device:[look.clone().add(new T.Vector3(.065,.086,.338)),look]\n  };\n  const currentTarget=views.room[1].clone();\n  camera.position.copy(views.room[0]);\n  camera.lookAt(currentTarget);\n  for(const name of Object.keys(views))document.querySelector('#'+name).onclick=()=>{\n    view=name;\n    for(const button of Object.keys(views))document.querySelector('#'+button).setAttribute('aria-pressed',String(view===button));\n    document.querySelector('#caption').textContent=name==='device'?'224 mm wide · two 3.5-inch screens':'Console on the teacher’s desk · front left';\n  };\n  new ResizeObserver(()=>{\n    const w=stage.clientWidth,h=stage.clientHeight;\n    if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}\n  }).observe(stage);\n  const projectVector=new T.Vector3(),edgeVector=new T.Vector3();\n  renderer.setAnimationLoop(()=>{\n    const [desired,target]=views[view];\n    const close= camera.position.distanceTo(desired)<.045;\n    if(view==='device'){\n      const extra=Math.max(0,1/camera.aspect-1)*.30;\n      camera.position.lerp(desired.clone().add(new T.Vector3(0,0,extra)),.12);\n    }else{\n      camera.position.lerp(desired,.105);\n    }\n    currentTarget.lerp(target,.11);camera.lookAt(currentTarget);\n    renderer.render(scene,camera);\n    const showButtons=view==='device'&&camera.position.distanceTo(look)<.92;\n    if(!close||showButtons){\n      const w=stage.clientWidth,h=stage.clientHeight;\n      for(const s of interactives){\n        s.hit.hidden=!showButtons;\n        if(!showButtons)continue;\n        projectVector.copy(s.center);product.localToWorld(projectVector);projectVector.project(camera);\n        edgeVector.copy(s.center);edgeVector.x+=s.width;product.localToWorld(edgeVector);edgeVector.project(camera);\n        const x=(1+projectVector.x)*w/2,y=(1-projectVector.y)*h/2;\n        s.hit.style.left=x+'px';s.hit.style.top=y+'px';\n        s.hit.style.width=Math.abs(edgeVector.x-projectVector.x)*w/2+'px';\n      }\n    }\n  });\n\n} catch(error) {\n  status.textContent='The 3D preview could not start. The circuit remains available in Velxio.';\n  console.error(error);\n}\n</script>\n</html>\n"
+      },
+      {
+        "name": "sketch.ino",
+        "content": "#include <Arduino.h>\n#include <SPI.h>\n#include <BLEDevice.h>\n#include <BLEServer.h>\n#include <Adafruit_GFX.h>\n#include <Wire.h>\n#include <WiFi.h>\n#include <WebServer.h>\n#include <time.h>\n#include <esp_sntp.h>\n\nstruct CameraPacket {\n  uint8_t size = 0, command = 0, payload[10]{};\n};\n\nbool readCameraPacket(CameraPacket &packet);\n\nnamespace Settings {\nconstexpr char room[] = \"SENIOR-DEMO-01\";\nconstexpr char grade[] = \"GRADE-10-DEMO\";\nconstexpr char wifiSsid[] = \"Velxio-GUEST\";\nconstexpr char wifiPassword[] = \"\";\nconstexpr char timeServer[] = \"pool.ntp.org\";\nconstexpr int timezoneHours = 4;\nconstexpr int demoStartUtcMinutes = 4 * 60 + 30;\n\nconstexpr uint8_t temperature = 34, brightness = 36;\nconstexpr uint8_t power = 39, servo = 25, lamp = 26;\nconstexpr uint8_t lightsOn = 13, lightsOff = 14, screen = 16, empty = 35;\nconstexpr uint8_t tftSck = 2, tftMosi = 12, tftDc = 17, noticeCs = 15, readingsCs = 0;\nconstexpr uint8_t noticeIndicator = 5;\n// Keep off in Velxio. The emulated Bluetooth controller can fault on startup.\nconstexpr bool enableBle = false;\nconstexpr char bleName[] = \"Campus Nexus Demo\";\nconstexpr char bleService[] = \"8f8f1001-b853-4fb7-8d7b-58d2aa712001\";\nconstexpr char bleReading[] = \"8f8f1002-b853-4fb7-8d7b-58d2aa712001\";\nconstexpr uint8_t sample = 27;\n\nconstexpr uint32_t tempInterval = 2000, analogInterval = 250, statusInterval = 2000;\nconstexpr uint32_t debounce = 35, longPress = 1400;\nconstexpr uint32_t emptyGrace = 15000;\nconstexpr uint32_t pressDuration = 650, settleDuration = 450;\nconstexpr unsigned onAngle = 130, offAngle = 50, neutralAngle = 90;\nconstexpr unsigned darkBelow = 30, brightAbove = 55, lightPersistence = 3000;\nconstexpr float maxSimulatedWatts = 300.0f;\nconstexpr int powerMinRaw = 450, powerMaxRaw = 3360, disconnectedBelow = 100;\n}\n\nstruct Button {\n  uint8_t pin;\n  bool raw = false, stable = false, held = false;\n  uint32_t changedAt = 0, pressedAt = 0;\n\n  void begin() { pinMode(pin, pin == Settings::empty ? INPUT : INPUT_PULLUP); }\n\n  // 1 means released after a short press. 2 fires once while held.\n  uint8_t update(uint32_t now) {\n    bool down = digitalRead(pin) == LOW;\n    if (down != raw) { raw = down; changedAt = now; }\n    if (raw != stable && now - changedAt >= Settings::debounce) {\n      stable = raw;\n      if (stable) { pressedAt = now; held = false; }\n      else if (!held) return 1;\n    }\n    if (stable && !held && now - pressedAt >= Settings::longPress) {\n      held = true;\n      return 2;\n    }\n    return 0;\n  }\n};\n\nButton onButton{Settings::lightsOn}, backButton{Settings::lightsOff};\nButton screenButton{Settings::screen}, emptyButton{Settings::empty};\nButton sampleButton{Settings::sample};\n\n\nWebServer server(80);\n\nenum : uint8_t { ROUTINE, URGENT, FIRE_DRILL };\n\nstruct Announcement {\n  String id, text;\n  uint32_t receivedAt = 0, duration = 0;\n  uint8_t priority = ROUTINE;\n};\n\nAnnouncement announcement;\nString seenIds[24];\nuint8_t seenIndex = 0;\nuint32_t sampleId = 0;\nuint32_t now = 0, lastLoop = 0, lastTemp = 0, lastAnalog = 0, lastStatus = 0;\nuint64_t uptime = 0;\nuint32_t emptyAt = 0, servoAt = 0;\nuint32_t brightnessSince = 0;\nbool dataVisible = false;\nbool roomEmpty = false, autoPending = false;\nconstexpr bool usePhysicalDoorContact = true;\nconstexpr uint8_t doorContactPin = 18, cameraWakePin = 19;\nconstexpr uint32_t cameraWakeWindow = 30000;\nbool doorOpen = false, contactRawOpen = false, contactStableOpen = false;\nbool cameraWake = false;\nuint32_t contactChangedAt = 0, cameraWakeAt = 0;\nint8_t roomPresence = -2;\nbool liveCamera = false, cameraSawPerson = false;\nuint8_t cameraClearFrames = 0;\nuint32_t lastCameraPoll = 0;\nString buttonFeedback;\nuint32_t feedbackAt = 0;\nint peopleCount = -1;  // Unknown until the room is explicitly verified empty.\nbool demoPlugOn = true;\nbool wifiStarted = false, serverStarted = false, ntpStarted = false;\nvolatile bool timeSynchronized = false;\nbool requestedOn = false, hasRequest = false, demoLampOn = false, pressOn = false;\nbool demoCommandApplied = false;\nuint8_t servoPhase = 0;\nint brightness = -1;\nint8_t lightState = 0, lightCandidate = 0;\nfloat temperature = NAN, power = NAN;\ndouble energyWh = 0.0;\n\nvoid setServo(unsigned angle) {\n  unsigned pulseUs = 1000 + angle * 1000 / 180;\n  ledcWrite(Settings::servo, pulseUs * 65535UL / 20000UL);\n}\n\nvoid lights(bool on) {\n  if (hasRequest && requestedOn == on) return;\n  requestedOn = on;\n  hasRequest = true;\n}\n\nvoid occupancy(bool empty) {\n  if (empty && (doorOpen || cameraWake || peopleCount > 0 || roomPresence == 1 || (liveCamera && roomPresence != 0))) return;\n  roomEmpty = empty;\n  emptyAt = now;\n  autoPending = empty;\n  if (empty) peopleCount = 0;\n  else {\n    if (peopleCount == 0) peopleCount = -1;\n    demoPlugOn = true;\n  }\n}\n\nvoid setCameraWake(bool wake) {\n  cameraWake = wake;\n  digitalWrite(cameraWakePin, wake ? HIGH : LOW);\n}\n\nvoid reportDoor(bool open) {\n  if (doorOpen == open) return;\n  doorOpen = open;\n  if (open) {\n    // Door motion indicates a possible arrival, so old vacancy evidence is stale.\n    roomPresence = -1;\n    cameraClearFrames = 0;\n    peopleCount = -1;\n    occupancy(false);\n    lights(true);\n    setCameraWake(true);\n  }\n  cameraWakeAt = now;\n}\n\nvoid updateDoorContact() {\n  if (usePhysicalDoorContact) {\n    const bool open = digitalRead(doorContactPin) == HIGH;\n    if (open != contactRawOpen) {\n      contactRawOpen = open;\n      contactChangedAt = now;\n    }\n    if (open != contactStableOpen && now - contactChangedAt >= 40) {\n      contactStableOpen = open;\n      reportDoor(open);\n    }\n  }\n  if (cameraWake && !doorOpen && now - cameraWakeAt >= cameraWakeWindow) {\n    setCameraWake(false);\n    roomPresence = -1;\n    occupancy(false);\n  }\n}\n\nvoid reportPresence(int8_t presence) {\n  if (presence == 0 && doorOpen) return;\n  setCameraWake(false);\n  if (presence == roomPresence) return;\n  roomPresence = presence;\n  if (presence == 0) {\n    occupancy(true);\n  } else {\n    const bool restore = presence == 1 && !demoPlugOn;\n    occupancy(false);\n    if (restore) lights(true);\n  }\n}\n\n\n// Read a complete HuskyLens result. A truncated or invalid response is unknown.\n\nbool readCameraPacket(CameraPacket &packet) {\n  if (Wire.available() < 6 || Wire.read() != 0x55 ||\n      Wire.read() != 0xAA || Wire.read() != 0x11) return false;\n  packet.size = Wire.read();\n  packet.command = Wire.read();\n  if (packet.size > sizeof(packet.payload) || Wire.available() < packet.size + 1) return false;\n  uint8_t sum = 0x55 + 0xAA + 0x11 + packet.size + packet.command;\n  for (uint8_t i = 0; i < packet.size; ++i) {\n    packet.payload[i] = Wire.read();\n    sum += packet.payload[i];\n  }\n  return sum == Wire.read();\n}\n\nint8_t readCameraPresence() {\n  const uint8_t request[] = {0x55, 0xAA, 0x11, 0x00, 0x21, 0x31};\n  Wire.beginTransmission(uint8_t(0x32));\n  Wire.write(request, sizeof(request));\n  if (Wire.endTransmission() != 0) return -1;\n  Wire.requestFrom(uint8_t(0x32), uint8_t(33));\n  CameraPacket info;\n  if (!readCameraPacket(info) || info.command != 0x29 || info.size != 10) return -1;\n  const uint16_t count = info.payload[0] | (uint16_t(info.payload[1]) << 8);\n  if (count == 0) return 0;\n  for (uint16_t i = 0; i < count; ++i) {\n    CameraPacket block;\n    if (!readCameraPacket(block) || block.command != 0x2A || block.size != 10) return -1;\n    const uint16_t id = block.payload[8] | (uint16_t(block.payload[9]) << 8);\n    if (id == 1) return 1;  // Teach only a person as ID1 in Object Recognition.\n  }\n  // Other or unlearned detections are ambiguous.\n  return -1;\n}\n\nvoid updateCamera() {\n  if (!liveCamera || now - lastCameraPoll < 350) return;\n  lastCameraPoll = now;\n  const int8_t sample = readCameraPresence();\n  if (sample == 1) {\n    cameraSawPerson = true;\n    cameraClearFrames = 0;\n    reportPresence(1);\n    lights(true);\n  } else if (sample == 0 && !doorOpen && cameraSawPerson) {\n    if (cameraClearFrames < 6 && ++cameraClearFrames == 6) reportPresence(0);\n  } else {\n    cameraClearFrames = 0;\n    if (roomPresence >= 0) {\n      reportPresence(-1);\n      lights(true);\n    }\n  }\n}\n\nvoid showButtonFeedback(const char *message) {\n  buttonFeedback = message;\n  feedbackAt = now;\n}\n\nvoid personEntered() {\n  if (peopleCount >= 0 && peopleCount < 999) ++peopleCount;\n  roomEmpty = false;\n  autoPending = false;\n  demoPlugOn = true;\n}\n\nvoid personExited() {\n  if (peopleCount <= 0) return;\n  if (--peopleCount == 0) occupancy(true);\n}\n\nvoid manualLights(bool on) {\n  occupancy(false);\n  lights(on);\n}\n\nvoid updateActuator() {\n  if (servoPhase == 1 && now - servoAt >= Settings::pressDuration) {\n    setServo(Settings::neutralAngle);\n    demoCommandApplied = true;\n    demoLampOn = pressOn;\n    digitalWrite(Settings::lamp, demoLampOn);\n    servoPhase = 2;\n    servoAt = now;\n  } else if (servoPhase == 2 && now - servoAt >= Settings::settleDuration) {\n    servoPhase = 0;\n  }\n  // The physical switch remains unconfirmed. This only tracks the demo LED.\n  if (!servoPhase && hasRequest && (!demoCommandApplied || requestedOn != demoLampOn)) {\n    pressOn = requestedOn;\n    setServo(pressOn ? Settings::onAngle : Settings::offAngle);\n    servoPhase = 1;\n    servoAt = now;\n  }\n}\n\nbool announce(const String &id, const String &target, const String &text,\n              uint8_t priority, uint32_t durationMs) {\n  if (target != \"ALL\" && target != Settings::room && target != Settings::grade) return false;\n  for (const String &seen : seenIds) if (seen == id) return false;\n  if (announcement.id.length() && announcement.priority >= priority && announcement.priority != ROUTINE) return false;\n  seenIds[seenIndex] = id;\n  seenIndex = (seenIndex + 1) % 24;\n  announcement = {id, text, now, durationMs, priority};\n  return true;\n}\n\nconst char *priorityName() {\n  if (announcement.priority == FIRE_DRILL) return \"fire-drill\";\n  if (announcement.priority == URGENT) return \"urgent\";\n  return \"routine\";\n}\n\nvoid updateIndicator() {\n  static int previous = -1;\n  int next = 0;\n  if (announcement.id.length()) {\n    uint32_t age = now - announcement.receivedAt;\n    if (announcement.priority == FIRE_DRILL) next = 3;\n    else if (announcement.priority == ROUTINE) next = 1;\n    else if (age >= 1500 || (age / 375) % 2 == 0) next = 2;\n  }\n  if (next == previous) return;\n  previous = next;\n  rgbLedWrite(Settings::noticeIndicator, next == 3 ? 28 : next == 2 ? 18 : 0,\n              next == 1 ? 9 : next == 2 ? 7 : 0, 0);\n}\n\nvoid dismiss() {\n  announcement = Announcement{};\n  dataVisible = false;\n}\n\nvoid updateButtons() {\n  if (onButton.update(now)) manualLights(true);\n  if (backButton.update(now)) {\n    if (announcement.id.length() || dataVisible) {\n      dismiss();\n      dataVisible = false;\n    } else if (autoPending) {\n      occupancy(false);\n      showButtonFeedback(\"AUTO-OFF CANCELED\");\n    }\n  }\n  if (screenButton.update(now) && !announcement.id.length()) dataVisible = true;\n  if (emptyButton.update(now)) {\n    if (doorOpen || cameraWake) showButtonFeedback(\"WAIT FOR CAMERA\");\n    else if (peopleCount > 0 || roomPresence == 1) showButtonFeedback(\"ROOM OCCUPIED\");\n    else if (!roomEmpty) occupancy(true);\n    else if (!autoPending) showButtonFeedback(\"ROOM ALREADY EMPTY\");\n  }\n\n  if (sampleButton.update(now) == 1) {\n    announce(\"local-\" + String(++sampleId), Settings::grade,\n             \"Science lab demo starts after lunch. Bring your notebook.\", ROUTINE, 30000);\n  }\n}\n\nuint32_t graceRemaining() {\n  if (!autoPending) return 0;\n  uint32_t elapsed = now - emptyAt;\n  return elapsed < Settings::emptyGrace ? Settings::emptyGrace - elapsed : 0;\n}\n\nvoid updateSensors(uint32_t elapsed) {\n  if (isfinite(power)) energyWh += power * (double) elapsed / 3600000.0;\n  if (now - lastTemp >= Settings::tempInterval) {\n    lastTemp = now;\n    const int raw = analogRead(Settings::temperature);\n    const float ratio = raw > 0 && raw < 4095 ? float(raw) / (4095 - raw) : NAN;\n    const float reading = 1.0f / (1.0f / 298.15f + logf(ratio) / 3950.0f) - 273.15f;\n    temperature = isfinite(reading) && reading >= -40 && reading <= 80 ? reading : NAN;\n  }\n  if (now - lastAnalog >= Settings::analogInterval) {\n    lastAnalog = now;\n    // The simulated LDR voltage falls as illumination increases.\n    brightness = 100 - analogRead(Settings::brightness) * 100 / 4095;\n    int rawPower = analogRead(Settings::power);\n    float fraction = (rawPower - Settings::powerMinRaw) /\n                     float(Settings::powerMaxRaw - Settings::powerMinRaw);\n    power = !demoPlugOn ? 0 : rawPower < Settings::disconnectedBelow ? NAN :\n            constrain(fraction, 0.0f, 1.0f) * Settings::maxSimulatedWatts;\n    int8_t candidate = brightness < Settings::darkBelow ? -1 :\n                       brightness > Settings::brightAbove ? 1 : 0;\n    if (candidate != lightCandidate) { lightCandidate = candidate; brightnessSince = now; }\n    if (candidate && now - brightnessSince >= Settings::lightPersistence) lightState = candidate;\n  }\n}\n\nconst char *brightnessState() {\n  return lightState > 0 ? \"bright\" : lightState < 0 ? \"dark\" : \"settling\";\n}\n\nString decimal(float value, unsigned places) {\n  return isfinite(value) ? String(value, places) : String(\"null\");\n}\n\nbool syncedTime(time_t &value) {\n  value = time(nullptr);\n  return timeSynchronized && value >= 1767225600;\n}\n\nString isoTime() {\n  time_t value;\n  if (!syncedTime(value)) return \"null\";\n  struct tm utc;\n  gmtime_r(&value, &utc);\n  char iso[25];\n  strftime(iso, sizeof iso, \"%Y-%m-%dT%H:%M:%SZ\", &utc);\n  return String(\"\\\"\") + iso + \"\\\"\";\n}\n\nString uptimeString() {\n  char number[24];\n  snprintf(number, sizeof number, \"%llu\", (unsigned long long)uptime);\n  return number;\n}\n\nString telemetry() {\n  String json;\n  json.reserve(760);\n  json = \"{\\\"room_id\\\":\\\"\" + String(Settings::room) + \"\\\",\\\"grade_id\\\":\\\"\" + Settings::grade;\n  json += \"\\\",\\\"timestamp\\\":\" + isoTime() + \",\\\"uptime_ms\\\":\" + uptimeString();\n  json += \",\\\"temperature_c\\\":\" + decimal(temperature, 1);\n  json += \",\\\"temperature_status\\\":\\\"\" + String(isfinite(temperature) ? \"ok\" : \"unavailable\") + \"\\\"\";\n  json += \",\\\"temperature_age_ms\\\":\" + String(now - lastTemp);\n  json += \",\\\"brightness\\\":{\\\"value\\\":\" + (brightness < 0 ? String(\"null\") : String(brightness));\n  json += \",\\\"unit\\\":\\\"relative_percent\\\",\\\"source\\\":\\\"measured\\\",\\\"age_ms\\\":\" + String(now - lastAnalog) + \"}\";\n  json += \",\\\"lighting\\\":{\\\"requested\\\":\";\n  json += !hasRequest ? \"null\" : requestedOn ? \"\\\"on\\\"\" : \"\\\"off\\\"\";\n  json += \",\\\"confirmed\\\":null,\\\"status\\\":\\\"unconfirmed\\\",\\\"demo_lamp_on\\\":\";\n  json += demoLampOn ? \"true\" : \"false\";\n  json += \",\\\"brightness_state\\\":\\\"\" + String(brightnessState()) + \"\\\"}\";\n  json += \",\\\"smartboard\\\":{\\\"power_w\\\":\" + decimal(power, 1) + \",\\\"energy_wh\\\":\" + String(energyWh, 4);\n  json += \",\\\"source\\\":\\\"simulated\\\",\\\"status\\\":\\\"\" + String(isfinite(power) ? \"ok\" : \"stale\") + \"\\\"\";\n  json += \",\\\"age_ms\\\":\" + String(now - lastAnalog) + \"}\";\n  json += \",\\\"announcement_id\\\":\";\n  json += announcement.id.length() ? \"\\\"\" + announcement.id + \"\\\"\" : \"null\";\n  json += \",\\\"announcement_priority\\\":\";\n  json += announcement.id.length() ? \"\\\"\" + String(priorityName()) + \"\\\"\" : \"null\";\n  json += \",\\\"confirmed_empty\\\":\";\n  json += roomEmpty ? \"true\" : \"false\";\n  json += doorOpen ? \",\\\"door_open\\\":true\" : \",\\\"door_open\\\":false\";\n  json += cameraWake ? \",\\\"camera_wake_requested\\\":true\" : \",\\\"camera_wake_requested\\\":false\";\n  json += \",\\\"presence\\\":\" + String(roomPresence);\n  json += liveCamera ? \",\\\"camera_mode\\\":\\\"huskylens\\\"\" : \",\\\"camera_mode\\\":\\\"manual-demo\\\"\";\n  json += \",\\\"people_count\\\":\" + (peopleCount < 0 ? String(\"null\") : String(peopleCount));\n  json += \",\\\"demo_plug_on\\\":\";\n  json += demoPlugOn ? \"true\" : \"false\";\n  json += \",\\\"display_mode\\\":\";\n  json += announcement.id.length() ? \"\\\"notice\\\"\" : dataVisible ? \"\\\"data\\\"\" : \"\\\"lock\\\"\";\n  json += \",\\\"auto_off_remaining_ms\\\":\" + String(graceRemaining()) + \"}\";\n  return json;\n}\n\nclass ClassroomTft : public Adafruit_GFX {\npublic:\n  explicit ClassroomTft(uint8_t selectPin) : Adafruit_GFX(480, 320), cs(selectPin) {}\n\n  void begin() {\n    command(0x01);  // software reset\n    delay(140);\n    command(0x11);  // sleep out\n    delay(120);\n    command(0x3A, 0x66);  // 18-bit color on the SPI bus\n    command(0x36, 0x28);  // landscape, BGR\n    command(0x29);        // display on\n  }\n\n  void drawPixel(int16_t x, int16_t y, uint16_t color) override {\n    fillRect(x, y, 1, 1, color);\n  }\n\n  void drawFastHLine(int16_t x, int16_t y, int16_t w, uint16_t color) override {\n    fillRect(x, y, w, 1, color);\n  }\n\n  void drawFastVLine(int16_t x, int16_t y, int16_t h, uint16_t color) override {\n    fillRect(x, y, 1, h, color);\n  }\n\n  void fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color) override {\n    if (x < 0) { w += x; x = 0; }\n    if (y < 0) { h += y; y = 0; }\n    w = min<int>(w, width() - x);\n    h = min<int>(h, height() - y);\n    if (w <= 0 || h <= 0) return;\n\n    const uint16_t endX = x + w - 1, endY = y + h - 1;\n    start();\n    sendCommand(0x2A);\n    bytes(x >> 8, x, endX >> 8, endX);\n    sendCommand(0x2B);\n    bytes(y >> 8, y, endY >> 8, endY);\n    sendCommand(0x2C);\n    digitalWrite(Settings::tftDc, HIGH);\n\n    uint8_t buffer[192];  // 64 pixels, 3 bytes each\n    uint8_t red = (color >> 8) & 0xF8, green = (color >> 3) & 0xFC, blue = (color << 3) & 0xF8;\n    for (size_t i = 0; i < sizeof(buffer); i += 3) {\n      buffer[i] = red;\n      buffer[i + 1] = green;\n      buffer[i + 2] = blue;\n    }\n    uint32_t pixels = uint32_t(w) * h;\n    while (pixels) {\n      uint32_t batch = min<uint32_t>(pixels, 64);\n      SPI.writeBytes(buffer, batch * 3);\n      pixels -= batch;\n    }\n    end();\n  }\n\nprivate:\n  uint8_t cs;\n\n  void start() {\n    SPI.beginTransaction(SPISettings(24000000, MSBFIRST, SPI_MODE0));\n    digitalWrite(cs, LOW);\n  }\n  void end() {\n    digitalWrite(cs, HIGH);\n    SPI.endTransaction();\n  }\n  void sendCommand(uint8_t code) {\n    digitalWrite(Settings::tftDc, LOW);\n    SPI.transfer(code);\n  }\n  void bytes(uint8_t a, uint8_t b, uint8_t c, uint8_t d) {\n    digitalWrite(Settings::tftDc, HIGH);\n    uint8_t data[] = {a, b, c, d};\n    SPI.writeBytes(data, sizeof(data));\n  }\n  void command(uint8_t code, int data = -1) {\n    start();\n    sendCommand(code);\n    if (data >= 0) {\n      digitalWrite(Settings::tftDc, HIGH);\n      SPI.transfer(uint8_t(data));\n    }\n    end();\n  }\n};\n\nClassroomTft noticeTft(Settings::noticeCs), readingsTft(Settings::readingsCs);\n\nnamespace Color {\nconstexpr uint16_t background = 0x10A4, card = 0x2187, white = 0xEF9E;\nconstexpr uint16_t text = 0xB6BD, mint = 0x6E78, blue = 0x555D;\nconstexpr uint16_t softAmber = 0xF5E9, softRed = 0xEAEB;\n}\n\nvoid tftText(Adafruit_GFX &panel, int x, int y, uint8_t size,\n             uint16_t color, const String &text) {\n  panel.setCursor(x, y);\n  panel.setTextSize(size);\n  panel.setTextColor(color);\n  panel.print(text);\n}\n\nString localTimeLabel(bool &synced) {\n  time_t utc;\n  synced = syncedTime(utc);\n  unsigned minute = (synced ? long(utc / 60 % 1440) :\n                     long(Settings::demoStartUtcMinutes + uptime / 60000)) +\n                     Settings::timezoneHours * 60 + 1440;\n  minute %= 1440;\n  char result[6];\n  snprintf(result, sizeof result, \"%02u:%02u\", minute / 60, minute % 60);\n  return result;\n}\n\nvoid consoleHeading(Adafruit_GFX &panel, bool left, const String &title) {\n  panel.fillScreen(Color::background);\n  panel.setTextWrap(false);\n  tftText(panel, 24, 23, 2, Color::mint, title);\n  panel.drawFastHLine(left ? 24 : 0, 54, 456, Color::card);\n}\n\nvoid readingCard(Adafruit_GFX &panel, int y, const String &label,\n                 const String &value, float fraction, uint16_t accent) {\n  panel.fillRect(22, y, 436, 79, Color::card);\n  tftText(panel, 35, y + 12, 2, Color::text, label);\n  tftText(panel, 35, y + 36, 3, Color::white, value);\n  if (isfinite(fraction)) {\n    panel.fillRect(35, y + 64, 410, 4, Color::background);\n    panel.fillRect(35, y + 64, roundf(constrain(fraction, 0.0f, 1.0f) * 410), 4, accent);\n  }\n}\n\nvoid renderNotice() {\n  uint16_t accent = announcement.priority == FIRE_DRILL ? Color::softRed :\n                    announcement.priority == URGENT ? Color::softAmber : Color::mint;\n  const char *label = announcement.priority == FIRE_DRILL ? \"FIRE DRILL / DEMO\" :\n                      announcement.priority == URGENT ? \"URGENT NOTICE\" : \"CLASS NOTICE\";\n  tftText(noticeTft, 26, 83, 2, accent, label);\n  noticeTft.setTextWrap(true);\n  tftText(noticeTft, 26, 123, 3, Color::white, announcement.text);\n  noticeTft.setTextWrap(false);\n  tftText(noticeTft, 26, 287, 2, Color::text, \"PRESS BACK TO DISMISS\");\n}\n\nvoid drawConsole() {\n  static int previousMode = -1;\n  static String previousClock, previousNotice, previousStatus;\n  static String previousValues[4];\n  static uint32_t lastDraw = 0;\n\n  const int mode = announcement.id.length() ? 2 : dataVisible ? 1 : 0;\n  const bool changed = mode != previousMode;\n  if (!changed && now - lastDraw < 350) return;\n  lastDraw = now;\n  if (changed) {\n    previousMode = mode;\n    previousClock = previousNotice = previousStatus = \"\";\n    for (String &value : previousValues) value = \"\";\n    if (mode == 0) {\n      noticeTft.fillScreen(Color::background);\n      readingsTft.fillScreen(Color::background);\n      noticeTft.setTextWrap(false);\n      readingsTft.setTextWrap(false);\n      // Share the colon between the two inner edges without drawing across the bezel.\n      for (const int y : {115, 181}) {\n        noticeTft.fillRoundRect(450, y, 30, 24, 5, Color::mint);\n        readingsTft.fillRoundRect(0, y, 30, 24, 5, Color::mint);\n      }\n    } else {\n      consoleHeading(noticeTft, true, mode == 1 ? \"ROOM READINGS  /  ENVIRONMENT\" :\n                     \"MESSAGES\");\n      consoleHeading(readingsTft, false, mode == 1 ? \"ROOM READINGS  /  ENERGY\" : \"ROOM STATUS\");\n    }\n  }\n\n  if (mode == 0) {\n    bool synced;\n    const String clock = localTimeLabel(synced);\n    if (clock != previousClock) {\n      // The two 32x glyphs have 352 pixels of visible width on each 480px panel.\n      noticeTft.fillRect(64, 48, 352, 224, Color::background);\n      readingsTft.fillRect(64, 48, 352, 224, Color::background);\n      tftText(noticeTft, 64, 48, 32, Color::white, clock.substring(0, 2));\n      tftText(readingsTft, 64, 48, 32, Color::white, clock.substring(3, 5));\n      previousClock = clock;\n    }\n  } else if (mode == 2 && previousNotice != announcement.id) {\n    if (!changed) consoleHeading(noticeTft, true, \"MESSAGES\");\n    renderNotice();\n    previousNotice = announcement.id;\n  } else if (mode == 1) {\n    String values[] = {\n      isfinite(temperature) ? String(temperature, 1) + \" C\" : String(\"Unavailable\"),\n      brightness < 0 ? String(\"Unavailable\") : String(brightness) + \"% / \" + brightnessState(),\n      isfinite(power) ? String(power, 0) + \" W\" : String(\"Stale\"),\n      String(energyWh, 2) + \" Wh\"\n    };\n    if (previousValues[0] != values[0]) readingCard(noticeTft, 72, \"TEMPERATURE\", values[0], temperature / 50.0f, Color::mint);\n    if (previousValues[1] != values[1]) readingCard(noticeTft, 166, \"AMBIENT LIGHT\", values[1], brightness / 100.0f, Color::softAmber);\n    if (previousValues[2] != values[2]) readingCard(readingsTft, 72, \"DEVICE POWER (SIM)\", values[2], power / Settings::maxSimulatedWatts, Color::blue);\n    if (previousValues[3] != values[3]) readingCard(readingsTft, 166, \"SESSION ENERGY (SIM)\", values[3], NAN, Color::mint);\n    for (int i = 0; i < 4; ++i) previousValues[i] = values[i];\n    if (changed) tftText(noticeTft, 24, 281, 2, Color::text, \"PRESS BACK FOR CLOCK\");\n  }\n\n  String status = demoPlugOn ? \"DEMO PLUG ON\" : \"DEMO PLUG OFF\";\n  if (autoPending) status = \"AUTO-OFF IN \" + String((graceRemaining() + 999) / 1000) + \" S / BACK CANCELS\";\n  else if (peopleCount > 0) status = String(peopleCount) + (peopleCount == 1 ? \" PERSON\" : \" PEOPLE\") + \"  /  PLUG ON\";\n  if (mode == 0) {\n    // The clock is clear during normal use. Keep the active shutoff countdown visible.\n    if (!autoPending) status = \"\";\n    if (now - feedbackAt < 3500 && buttonFeedback.length()) status = buttonFeedback;\n    if (status != previousStatus) {\n      readingsTft.fillRect(40, 280, 400, 32, Color::background);\n      if (status.length()) tftText(readingsTft, 40, 288, 2, Color::softAmber, status);\n      previousStatus = status;\n    }\n    return;\n  }\n  if (now - feedbackAt < 3500 && buttonFeedback.length()) status = buttonFeedback;\n  if (status != previousStatus) {\n    const int statusY = mode == 1 ? 276 : 128;\n    readingsTft.fillRect(22, statusY - 4, 436, 36, Color::background);\n    tftText(readingsTft, 24, statusY + 4, 2, autoPending ? Color::softAmber : Color::mint, status);\n    previousStatus = status;\n  }\n}\n\nBLECharacteristic *bleReading = nullptr;\n\nvoid startBluetooth() {\n  BLEDevice::init(Settings::bleName);\n  BLEServer *bleServer = BLEDevice::createServer();\n  BLEService *service = bleServer->createService(Settings::bleService);\n  bleReading = service->createCharacteristic(Settings::bleReading, BLECharacteristic::PROPERTY_READ);\n  bleReading->setValue(\"Campus Nexus demo\");\n  service->start();\n  BLEAdvertising *ad = BLEDevice::getAdvertising();\n  ad->addServiceUUID(Settings::bleService);\n  ad->setScanResponse(true);\n  BLEDevice::startAdvertising();\n  Serial.println(\"Campus Nexus BLE advertising\");\n}\n\nvoid updateBluetooth() {\n  if (!bleReading) return;\n  // Compact, read-only bench data. Wellbeing and announcements stay off BLE.\n  String value = \"DEMO t=\" + decimal(temperature, 1) + \",b=\" + String(brightness);\n  bleReading->setValue(value.c_str());\n}\n\nconst char CONTROL_PAGE[] PROGMEM = R\"HTML(\n<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Campus Nexus · Classroom console</title>\n<style>\nbody{font:16px system-ui;background:#f4f6f7;color:#13282c;max-width:820px;margin:auto;padding:24px}\nh1{font-size:clamp(1.8rem,6vw,3rem);margin-bottom:4px}\nsection{background:white;border:1px solid #d1dddf;border-radius:12px;padding:18px;margin:12px 0}\nh2{margin:0 0 12px;font-size:1.12rem}\nbutton,input,select{font:inherit;padding:8px;margin:4px;border:1px solid #526d72;border-radius:5px}\nbutton{color:white;background:#164d56;cursor:pointer}label{display:block}\ndl{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:8px;margin:0}dd{margin:0}meter{display:block;width:min(100%,220px);height:12px;margin-top:4px}\n</style>\n<h1>Campus Nexus</h1><p id=\"room\">Connecting to classroom node</p>\n<section><h2>Classroom readings</h2><dl id=\"readings\"></dl><p id=\"fresh\" role=\"status\">Waiting for telemetry</p></section>\n<section><h2>Classroom controls</h2>\n<button data-cmd=\"on\">Lights ON</button><button data-cmd=\"off\">Lights OFF</button>\n<button data-cmd=\"empty\">Mark room empty</button><button data-cmd=\"occupied\">Cancel auto-off</button>\n<button data-cmd=\"reset\">Reset session energy</button><h3>Door and camera</h3><button data-cmd=\"camera-live\">Use HuskyLens</button><button data-cmd=\"camera-demo\">Use manual demo</button><button data-cmd=\"door-open\">Open door</button><button data-cmd=\"door-close\">Close door</button><button data-cmd=\"presence\">Someone detected</button><button data-cmd=\"clear\">Room clear</button><button data-cmd=\"unknown\">Sensor unavailable</button><details><summary>Doorway counter test</summary><button data-cmd=\"entry\">One person entered</button><button data-cmd=\"exit\">One person left</button></details>\n<p id=\"result\" role=\"status\"></p></section>\n<section><h2>Send demo announcement</h2><form id=\"announce\">\n<label>Message ID <input name=\"id\" maxlength=\"24\" pattern=\"[A-Za-z0-9_-]+\" required></label>\n<label>Target <input name=\"target\" list=\"targets\" value=\"ALL\" maxlength=\"24\" required><datalist id=\"targets\"><option value=\"ALL\"></datalist></label>\n<label>Text <input name=\"text\" maxlength=\"90\" required></label>\n<label>Priority <select name=\"priority\"><option>routine</option><option>urgent</option><option value=\"fire-drill\">fire drill (demo)</option></select></label>\n<label>Duration in seconds <input name=\"duration\" type=\"number\" min=\"5\" max=\"300\" value=\"30\" required></label>\n<button>Send announcement</button></form></section>\n<script>\nconst byId = id => document.getElementById(id);\nconst url = path => new URL(path, location.href);\nconst rows = byId('readings');\nasync function refresh() {\n  try {\n    const res = await fetch(url('api/status'), {cache:'no-store'});\n    if (!res.ok) throw Error('Telemetry unavailable');\n    const d = await res.json();\n    byId('room').textContent = d.room_id + ' / ' + d.grade_id;\n    if (byId('targets').options.length === 1) for(const id of [d.room_id,d.grade_id]) byId('targets').append(new Option(id,id));\n    const b = d.brightness, l = d.lighting, s = d.smartboard;\n    const meters = {'Temperature':[d.temperature_c,50],'Ambient light':[b.value,100],'Smartboard power':[s.power_w,300]};\n    const fields = [\n      ['Temperature',d.temperature_c === null ? 'Sensor unavailable' : d.temperature_c + ' °C'],\n      ['Ambient light',b.value === null ? 'Unavailable' : b.value + '% relative · ' + l.brightness_state],\n      ['Lighting',(l.requested ? 'Sent ' + l.requested.toUpperCase() + ' · ' : '') + 'Unconfirmed · demo LED ' + (l.demo_lamp_on ? 'ON' : 'OFF')],\n      ['Smartboard power',s.power_w === null ? 'Simulated input stale' : s.power_w + ' W simulated'],\n      ['Session energy',s.energy_wh.toFixed(3) + ' Wh simulated'],\n      ['Door',d.door_open ? 'Open' : 'Closed'],\n      ['Camera',(d.camera_mode === 'huskylens' ? 'HuskyLens' : 'Manual demo') + (d.camera_wake_requested ? ' · check requested' : '')],\n      ['Occupancy',d.presence === 1 ? 'Someone detected' : d.presence === -1 ? 'Sensor unavailable · auto-off canceled' : d.people_count === null ? 'Unknown · plug stays on' : d.people_count === 0 ? 'Confirmed empty' : d.people_count + (d.people_count === 1 ? ' person' : ' people')],\n      ['Smart plug demo',d.demo_plug_on ? 'On' : 'Off'],\n      ['Automation',d.auto_off_remaining_ms ? 'OFF in ' + Math.ceil(d.auto_off_remaining_ms/1000) + ' s' : 'Idle'],\n      ['Console screen',d.display_mode],\n      ['Announcement',d.announcement_id ? d.announcement_id + ' · ' + d.announcement_priority : 'None']\n    ];\n    rows.replaceChildren();\n    for(const [label,value] of fields) {\n      const dt = document.createElement('dt'), dd = document.createElement('dd');\n      dt.textContent = label; dd.textContent = value;\n      if (meters[label]?.[0] != null) {\n        const meter = document.createElement('meter');\n        meter.max = meters[label][1]; meter.value = meters[label][0];\n        meter.setAttribute('aria-label',label + ' level'); dd.append(meter);\n      }\n      rows.append(dt,dd);\n    }\n    byId('fresh').textContent = 'Live · temperature sample age ' + (d.temperature_age_ms/1000).toFixed(1) + ' s · analog sample age ' + (b.age_ms/1000).toFixed(1) + ' s';\n  } catch (_) { byId('fresh').textContent = 'Connection unavailable · displayed readings may be stale'; }\n}\nasync function post(path, data) {\n  try {\n    const res = await fetch(url(path), {method:'POST',body:new URLSearchParams(data)});\n    byId('result').textContent = await res.text();\n    await refresh();\n  } catch (_) { byId('result').textContent = 'Connection unavailable'; }\n}\ndocument.querySelectorAll('[data-cmd]').forEach(button => button.onclick = () => {\n  const action = button.dataset.cmd;\n  if (action === 'reset' && !confirm('Reset this session energy counter?')) return;\n  post('api/action',{action});\n});\nbyId('announce').onsubmit = event => {\n  event.preventDefault();\n  post('api/announcement',new FormData(event.currentTarget));\n};\nrefresh(); setInterval(refresh,2000);\n</script></html>\n)HTML\";\n\nbool validText(const String &text, bool id) {\n  if (!text.length() || text.length() > (id ? 24 : 90)) return false;\n  for (size_t i = 0; i < text.length(); ++i) {\n    unsigned char c = text[i];\n    if (id ? !(isalnum(c) || c == '-' || c == '_') : c < 32 || c > 126) return false;\n  }\n  return true;\n}\n\nvoid configureServer() {\n  server.on(\"/\", HTTP_GET, [] { server.send_P(200, \"text/html; charset=utf-8\", CONTROL_PAGE); });\n  server.on(\"/api/status\", HTTP_GET, [] {\n    server.sendHeader(\"Cache-Control\", \"no-store\");\n    server.send(200, \"application/json\", telemetry());\n  });\n  server.on(\"/api/action\", HTTP_POST, [] {\n    String action = server.arg(\"action\");\n    if (action == \"on\" || action == \"off\") {\n      manualLights(action == \"on\");\n    } else if (action == \"entry\") {\n      personEntered();\n    } else if (action == \"exit\") {\n      personExited();\n    } else if (action == \"door-open\" || action == \"door-close\") {\n      reportDoor(action == \"door-open\");\n    } else if (action == \"camera-live\" || action == \"camera-demo\") {\n      liveCamera = action == \"camera-live\";\n      cameraSawPerson = false;\n      cameraClearFrames = 0;\n      roomPresence = -2;\n      peopleCount = -1;\n      occupancy(false);\n    } else if (action == \"presence\" || action == \"clear\" || action == \"unknown\") {\n      if (liveCamera) {\n        server.send(409, \"text/plain\", \"Choose manual demo before sending simulated camera results\");\n        return;\n      }\n      if (action == \"clear\" && doorOpen) {\n        server.send(409, \"text/plain\", \"Close the door before confirming vacancy\");\n        return;\n      }\n      reportPresence(action == \"presence\" ? 1 : action == \"clear\" ? 0 : -1);\n    } else if (action == \"occupied\" || action == \"empty\") {\n      if (action == \"empty\" && (doorOpen || cameraWake || peopleCount > 0 || roomPresence == 1 || (liveCamera && roomPresence != 0))) {\n        server.send(409, \"text/plain\", \"Room still occupied\");\n        return;\n      }\n      occupancy(action == \"empty\");\n    } else if (action == \"override\") {\n      occupancy(false);\n    } else if (action == \"reset\") {\n      energyWh = 0;\n    } else {\n      server.send(400, \"text/plain\", \"Invalid action\");\n      return;\n    }\n    server.send(200, \"text/plain\", action == \"on\" || action == \"off\" ? \"Command sent. Switch unconfirmed.\" : \"Updated\");\n  });\n  server.on(\"/api/announcement\", HTTP_POST, [] {\n    String id = server.arg(\"id\"), target = server.arg(\"target\"), text = server.arg(\"text\");\n    String priority = server.arg(\"priority\"), durationText = server.arg(\"duration\");\n    bool digits = durationText.length() && durationText.length() <= 3;\n    for (size_t i=0; i<durationText.length(); ++i) digits = digits && isDigit(durationText[i]);\n    long duration = durationText.toInt();\n    if (!validText(id, true) || !validText(text, false) || target.length() > 24 ||\n        (priority != \"routine\" && priority != \"urgent\" && priority != \"fire-drill\") || !digits || duration < 5 || duration > 300) {\n      server.send(400, \"text/plain\", \"Invalid message. Use 1–90 plain ASCII characters and a duration of 5–300 seconds.\");\n      return;\n    }\n    uint8_t level = priority == \"fire-drill\" ? FIRE_DRILL : priority == \"urgent\" ? URGENT : ROUTINE;\n    bool accepted = announce(id, target, text, level, duration * 1000UL);\n    server.send(accepted ? 200 : 409, \"text/plain\", accepted ? \"Announcement displayed\" : \"Target mismatch, duplicate ID or urgent message active\");\n  });\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(doorContactPin, INPUT_PULLUP);\n  pinMode(cameraWakePin, OUTPUT);\n  setCameraWake(false);\n  pinMode(Settings::lamp, OUTPUT);\n  digitalWrite(Settings::lamp, LOW);\n  if (ledcAttach(Settings::servo, 50, 16)) setServo(Settings::neutralAngle);\n  Button *buttons[] = {&onButton,&backButton,&screenButton,&emptyButton,\n                       &sampleButton};\n  for (Button *button : buttons) button->begin();\n  analogReadResolution(12);\n  Wire.begin(21, 22, 100000);\n  Wire.setTimeOut(25);\n  pinMode(Settings::noticeCs, OUTPUT);\n  pinMode(Settings::readingsCs, OUTPUT);\n  pinMode(Settings::tftDc, OUTPUT);\n  digitalWrite(Settings::noticeCs, HIGH);\n  digitalWrite(Settings::readingsCs, HIGH);\n  SPI.begin(Settings::tftSck, -1, Settings::tftMosi, -1);\n  noticeTft.begin();\n  readingsTft.begin();\n  configureServer();\n  lastLoop = millis();\n  lastTemp = lastLoop;\n  lastAnalog = lastLoop - Settings::analogInterval;\n  Serial.println(\"Campus Nexus ready\");\n}\n\nvoid loop() {\n  now = millis();\n  uint32_t elapsed = now - lastLoop;\n  lastLoop = now;\n  uptime += elapsed;\n  updateDoorContact();\n  updateCamera();\n  updateSensors(elapsed);\n  updateButtons();\n  if (autoPending && !graceRemaining()) {\n    autoPending = false;\n    if (roomEmpty && peopleCount == 0 && roomPresence != 1) {\n      demoPlugOn = false;\n      power = 0;\n      lights(false);\n    }\n  }\n  if (announcement.id.length() && now - announcement.receivedAt >= announcement.duration) dismiss();\n  updateActuator();\n  updateIndicator();\n  drawConsole();\n  if (Settings::enableBle && !bleReading && uptime > 8000) startBluetooth();\n  if (now - lastStatus >= Settings::statusInterval) {\n    lastStatus = now;\n    updateBluetooth();\n    Serial.println(telemetry());\n  }\n  if (!wifiStarted && uptime > 1000) {\n    wifiStarted = true;\n    WiFi.mode(WIFI_STA);\n    WiFi.setAutoReconnect(true);\n    WiFi.begin(Settings::wifiSsid, Settings::wifiPassword);\n  }\n  if (WiFi.status() == WL_CONNECTED) {\n    if (!serverStarted) { server.begin(); serverStarted = true; }\n    if (!ntpStarted) {\n      sntp_set_time_sync_notification_cb([](struct timeval *) { timeSynchronized = true; });\n      configTime(0, 0, Settings::timeServer);\n      ntpStarted = true;\n    }\n    server.handleClient();\n  }\n  delay(1);\n}\n\n\n"
+      },
+      {
+        "name": "circuit-guide.html",
+        "content": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Campus Nexus · Circuit guide</title>\n<style>\n:root{color-scheme:light;font-family:system-ui,sans-serif;background:#edf2ee;color:#193732}\nbody{max-width:1050px;margin:0 auto;padding:32px 22px 42px}\nheader{border-bottom:2px solid #73978c;padding-bottom:14px;margin-bottom:20px}\nh1{font-size:clamp(27px,5vw,46px);margin:0 0 8px;letter-spacing:-.04em}\np{line-height:1.5;margin:8px 0}\n.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}\nsection{background:white;border:1px solid #b7ccc2;border-radius:12px;padding:15px 18px;min-width:0}\nh2{font-size:19px;margin:0 0 9px}\ntable{width:100%;border-collapse:collapse;font-size:14px;text-align:left}\ntd,th{padding:6px 6px 6px 0;border-bottom:1px solid #d8e1db;vertical-align:top}\ncode{font-weight:650;color:#255648}\nfooter{margin-top:17px}\n</style>\n<header>\n<h1>Campus Nexus circuit guide</h1>\n<p>Use the pin labels printed on the FireBeetle. Follow the display bus, sensor inputs, buttons, and demo output in that order.</p>\n<p><strong>Wire colors</strong> · Red 3.3 V · Slate ground · Blue displays · Teal sensors and door · Violet buttons · Amber demo lamp.</p>\n</header>\n<div class=\"cards\">\n<section><h2>Two 3.5-inch displays</h2>\n<table><thead><tr><th>Display pin</th><th>FireBeetle label</th></tr></thead><tbody>\n<tr><td>Shared <code>SCK / MOSI / D/C</code></td><td><code>D9 / D13 / D10</code></td></tr>\n<tr><td><code>CS</code>, readings panel</td><td><code>D5</code></td></tr>\n<tr><td><code>CS</code>, notices panel</td><td><code>A4</code></td></tr>\n<tr><td><code>VCC / RST / LED / T_CS</code></td><td><code>3V3</code></td></tr>\n<tr><td><code>GND</code></td><td><code>GND</code></td></tr>\n</tbody></table>\n<p>Both screens share three data and control lines. Their separate chip-select pins let the board update each screen.</p></section>\n<section><h2>Room and demo inputs</h2>\n<table><thead><tr><th>Part</th><th>Signal</th></tr></thead><tbody>\n<tr><td>NTC temperature divider</td><td><code>A2</code></td></tr>\n<tr><td>Ambient light sensor</td><td><code>A0</code></td></tr>\n<tr><td>Demo energy knob</td><td><code>A1</code>, 100 kΩ to <code>GND</code></td></tr>\n<tr><td>Door slide switch</td><td>Pin 2 → <code>SCK</code> (GPIO18), pin 1 → <code>GND</code></td></tr>\n</tbody></table>\n<p>The NTC divider, light sensor, and knob use 3.3 V and ground. The slide switch represents the magnetic contact. The corner camera’s presence result is simulated.</p></section>\n<section><h2>Buttons and output</h2>\n<table><thead><tr><th>Part</th><th>FireBeetle label</th></tr></thead><tbody>\n<tr><td>Demo presence button</td><td><code>D7</code></td></tr>\n<tr><td>Back</td><td><code>D6</code></td></tr>\n<tr><td>Data</td><td><code>D11</code></td></tr>\n<tr><td>Room Empty</td><td><code>A3</code>, 10 kΩ to <code>3V3</code></td></tr>\n<tr><td>Demo lamp LED</td><td><code>D3</code> → 330 Ω → LED → <code>GND</code></td></tr>\n</tbody></table>\n<p>Buttons switch their inputs to ground. The demo LED is the switched load.</p></section>\n</div>\n<section><h2>HuskyLens camera and temperature</h2>\n<p>Set HuskyLens protocol to I²C and select Object Recognition. Teach a person as ID1. In the device page, choose <b>Use HuskyLens</b>. Confirm that a person is detected before testing vacancy. This is a consent-based demo; webcam access remains off unless you enable it.</p>\n<p><b>Camera</b> · SDA to SDA (GPIO21), SCL to SCL (GPIO22), VCC to 3V3 and GND to GND in simulation. Check power and logic-level requirements before a physical build.</p>\n<p><b>Temperature</b> · NTC divider OUT to A2 (GPIO34), VCC to 3V3 and GND to GND. The divider uses a 10 kΩ pull-up and a 10 kΩ NTC with beta 3950. Humidity is omitted.</p>\n<p><b>Contest estimate</b> · Two TFTs $51.80, FireBeetle $8.90, HuskyLens $34.90, ambient light sensor $2.60. Total $98.20 if Velxio treats the thermistor divider as a basic component. The bench relay is removed.</p>\n</section><footer><p><strong>Try it in Velxio.</strong> Press Run, then use the buttons or open the device page from the Wi-Fi badge. The LED shows the controller’s demo lighting output.</p></footer>\n</html>\n"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "photoresistor_sensor_1795724414456_35fm9r7b3",
+      "metadataId": "photoresistor-sensor",
+      "x": 687.6422049507247,
+      "y": -451.0061991849818,
+      "properties": {
+        "ledDO": false,
+        "ledPower": false,
+        "rl10": 15,
+        "gamma": 0.6,
+        "threshold": 2.5,
+        "lux": 1000
+      }
+    },
+    {
+      "id": "potentiometer_1795724752115_zculg4lf7",
+      "metadataId": "potentiometer",
+      "x": 690.9460954832002,
+      "y": -113.46263272875058,
+      "properties": {
+        "min": 0,
+        "max": 1023,
+        "value": 408,
+        "step": 1,
+        "startDegree": -135,
+        "endDegree": 135
+      }
+    },
+    {
+      "id": "pushbutton_1795724778496_l9wqc80mt",
+      "metadataId": "pushbutton",
+      "x": 305.06175334192073,
+      "y": 473.0240536735482,
+      "properties": {
+        "color": "#24787d",
+        "pressed": false,
+        "label": "Light Test",
+        "xray": false
+      }
+    },
+    {
+      "id": "pushbutton_1795725384361_x3e47g8jg",
+      "metadataId": "pushbutton",
+      "x": 455.40357285278003,
+      "y": 472.7435752396235,
+      "properties": {
+        "color": "#44535e",
+        "pressed": false,
+        "label": "Back",
+        "xray": false
+      }
+    },
+    {
+      "id": "pushbutton_1795725390061_j9ubtm030",
+      "metadataId": "pushbutton",
+      "x": 607.4649139297146,
+      "y": 472.7435752396235,
+      "properties": {
+        "color": "#366c9a",
+        "pressed": false,
+        "label": "Data",
+        "xray": false
+      }
+    },
+    {
+      "id": "pushbutton_1795725396060_1b510re2d",
+      "metadataId": "pushbutton",
+      "x": 758.7637261086464,
+      "y": 482.1190283327875,
+      "properties": {
+        "color": "#9a6e36",
+        "pressed": false,
+        "label": "Room Empty",
+        "xray": false
+      }
+    },
+    {
+      "id": "led_1795725450825_rzqcxx4q8",
+      "metadataId": "led",
+      "x": 821.444738252008,
+      "y": 197.54789315426154,
+      "properties": {
+        "value": false,
+        "brightness": 1,
+        "color": "red",
+        "lightColor": null,
+        "label": "",
+        "flip": false
+      }
+    },
+    {
+      "id": "resistor_330_1795725512852_4r0sxe6ap",
+      "metadataId": "resistor-330",
+      "x": 688.7640338494267,
+      "y": 219.90385950651154,
+      "properties": {
+        "value": "330",
+        "power": "0.25",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "resistor_100k_1795725552969_saa3e16h5",
+      "metadataId": "resistor-100k",
+      "x": 774.3799554977643,
+      "y": -13.317194194651847,
+      "properties": {
+        "value": "100000",
+        "power": "0.25",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "pro_ili9488_1796047896746_ujlaudi5f",
+      "metadataId": "pro-ili9488",
+      "x": -147.62832112415234,
+      "y": -256.85900409238104,
+      "properties": {
+        "rotation": 90
+      }
+    },
+    {
+      "id": "pro_ili9488_1796047993792_1nq7g5yuv",
+      "metadataId": "pro-ili9488",
+      "x": -147.2525954671748,
+      "y": -624.9859165013262,
+      "properties": {
+        "rotation": 90
+      }
+    },
+    {
+      "id": "resistor_10k_1796048326831_l86xfualk",
+      "metadataId": "resistor-10k",
+      "x": 780.0452349425898,
+      "y": -375.3640908927331,
+      "properties": {
+        "value": "10000",
+        "power": "0.25",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "breadboard_1796091319106_ww6g45wqh",
+      "metadataId": "breadboard",
+      "x": 273.80372610864646,
+      "y": 379.91902833278743,
+      "properties": {}
+    },
+    {
+      "id": "slide_switch_1796285248453_59lzk57tz",
+      "metadataId": "slide-switch",
+      "x": 457.64809947052396,
+      "y": -615.8147062358214,
+      "properties": {
+        "value": 1
+      }
+    },
+    {
+      "id": "campus-ntc",
+      "metadataId": "ntc-temperature-sensor",
+      "x": 694,
+      "y": -263,
+      "properties": {
+        "temperature": 24,
+        "beta": 3950
+      }
+    },
+    {
+      "id": "campus-huskylens",
+      "metadataId": "dfr-huskylens",
+      "x": 854,
+      "y": -645,
+      "properties": {}
+    }
+  ],
+  "wires": [
+    {
+      "waypoints": [
+        {
+          "x": 308,
+          "y": -99.11719419465173
+        },
+        {
+          "x": 308,
+          "y": -429.0061991849818
+        }
+      ],
+      "id": "wire-1795725220081",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3",
+        "x": 336.26789615404147,
+        "y": -99.11719419465173
+      },
+      "end": {
+        "componentId": "photoresistor_sensor_1795724414456_35fm9r7b3",
+        "pinName": "VCC",
+        "x": 865.6422049507247,
+        "y": -429.0061991849818
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 300,
+          "y": -73.71719419465174
+        },
+        {
+          "x": 300,
+          "y": -419.0061991849818
+        }
+      ],
+      "id": "wire-1795725224481",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "photoresistor_sensor_1795724414456_35fm9r7b3",
+        "pinName": "GND",
+        "x": 865.6422049507247,
+        "y": -419.0061991849818
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 449.26789615404147,
+          "y": -399.5061991849818
+        }
+      ],
+      "id": "wire-1795725228934",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "A0",
+        "x": 449.26789615404147,
+        "y": 53.28280580534826
+      },
+      "end": {
+        "componentId": "photoresistor_sensor_1795724414456_35fm9r7b3",
+        "pinName": "AO",
+        "x": 865.6422049507247,
+        "y": -399.5061991849818
+      },
+      "color": "#087f7b",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 745.9460954832002,
+          "y": -48.317194194651734
+        }
+      ],
+      "id": "wire-1795725245732",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "potentiometer_1795724752115_zculg4lf7",
+        "pinName": "VCC",
+        "x": 745.9460954832002,
+        "y": -38.96263272875058
+      },
+      "color": "#c24128",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 725.9460954832002,
+          "y": -35.617194194651745
+        }
+      ],
+      "id": "wire-1795725250119",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND.1",
+        "x": 449.26789615404147,
+        "y": -35.617194194651745
+      },
+      "end": {
+        "componentId": "potentiometer_1795724752115_zculg4lf7",
+        "pinName": "GND",
+        "x": 725.9460954832002,
+        "y": -38.96263272875058
+      },
+      "color": "#334155",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 735.9460954832002,
+          "y": 40.58280580534827
+        }
+      ],
+      "id": "wire-1795725255301",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "A1",
+        "x": 449.26789615404147,
+        "y": 40.58280580534827
+      },
+      "end": {
+        "componentId": "potentiometer_1795724752115_zculg4lf7",
+        "pinName": "SIG",
+        "x": 735.9460954832002,
+        "y": -38.96263272875058
+      },
+      "color": "#087f7b",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 336.26789615404147,
+          "y": 198.40385950651154
+        }
+      ],
+      "id": "wire-1795725584163",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D3",
+        "x": 336.26789615404147,
+        "y": 65.98280580534828
+      },
+      "end": {
+        "componentId": "resistor_330_1795725512852_4r0sxe6ap",
+        "pinName": "1",
+        "x": 754.6140338494267,
+        "y": 198.40385950651154
+      },
+      "color": "#c37612",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 655.6422049507247,
+          "y": -35.617194194651745
+        },
+        {
+          "x": 655.6422049507247,
+          "y": 211.9038595065116
+        },
+        {
+          "x": 842.444738252008,
+          "y": 211.9038595065116
+        }
+      ],
+      "id": "wire-1795725588407",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND.1",
+        "x": 449.26789615404147,
+        "y": -35.617194194651745
+      },
+      "end": {
+        "componentId": "led_1795725450825_rzqcxx4q8",
+        "pinName": "C",
+        "x": 842.444738252008,
+        "y": 245.54789315426154
+      },
+      "color": "#334155",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 842.2299554977643,
+          "y": 40.58280580534827
+        }
+      ],
+      "id": "wire-1795725632494",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "A1",
+        "x": 449.26789615404147,
+        "y": 40.58280580534827
+      },
+      "end": {
+        "componentId": "resistor_100k_1795725552969_saa3e16h5",
+        "pinName": "1",
+        "x": 842.2299554977643,
+        "y": -36.81719419465185
+      },
+      "color": "#087f7b",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 336.26789615404147,
+          "y": 21.982805805348107
+        }
+      ],
+      "id": "wire-1795725636518",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "resistor_100k_1795725552969_saa3e16h5",
+        "pinName": "2",
+        "x": 842.2299554977643,
+        "y": 21.982805805348107
+      },
+      "color": "#334155",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 336.26789615404147,
+          "y": 40.58280580534827
+        },
+        {
+          "x": 378.06175334192073,
+          "y": 40.58280580534827
+        }
+      ],
+      "id": "wire-1795725658306",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D7",
+        "x": 336.26789615404147,
+        "y": 27.882805805348255
+      },
+      "end": {
+        "componentId": "pushbutton_1795724778496_l9wqc80mt",
+        "pinName": "1.r",
+        "x": 378.06175334192073,
+        "y": 492.0240536735482
+      },
+      "color": "#8b48b6",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 316,
+          "y": -73.71719419465174
+        },
+        {
+          "x": 316,
+          "y": 550
+        },
+        {
+          "x": 378.06175334192073,
+          "y": 550
+        }
+      ],
+      "id": "wire-1795725662548",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "pushbutton_1795724778496_l9wqc80mt",
+        "pinName": "2.r",
+        "x": 378.06175334192073,
+        "y": 511.0240536735482
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 400.06175334192073,
+          "y": 40.58280580534827
+        },
+        {
+          "x": 400.06175334192073,
+          "y": 491.7435752396235
+        }
+      ],
+      "id": "wire-1795725666733",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D6",
+        "x": 336.26789615404147,
+        "y": 40.58280580534827
+      },
+      "end": {
+        "componentId": "pushbutton_1795725384361_x3e47g8jg",
+        "pinName": "1.r",
+        "x": 528.40357285278,
+        "y": 491.7435752396235
+      },
+      "color": "#8b48b6",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 316,
+          "y": -73.71719419465174
+        },
+        {
+          "x": 316,
+          "y": 550
+        },
+        {
+          "x": 528.40357285278,
+          "y": 550
+        }
+      ],
+      "id": "wire-1795725671665",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "pushbutton_1795725384361_x3e47g8jg",
+        "pinName": "2.r",
+        "x": 528.40357285278,
+        "y": 510.7435752396235
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 449.26789615404147,
+          "y": 464.7435752396235
+        },
+        {
+          "x": 680.4649139297146,
+          "y": 464.7435752396235
+        }
+      ],
+      "id": "wire-1795725821464",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D11",
+        "x": 449.26789615404147,
+        "y": 91.38280580534826
+      },
+      "end": {
+        "componentId": "pushbutton_1795725390061_j9ubtm030",
+        "pinName": "1.r",
+        "x": 680.4649139297146,
+        "y": 491.7435752396235
+      },
+      "color": "#8b48b6",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 316,
+          "y": -73.71719419465174
+        },
+        {
+          "x": 316,
+          "y": 550
+        },
+        {
+          "x": 680.4649139297146,
+          "y": 550
+        }
+      ],
+      "id": "wire-1795725825970",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "pushbutton_1795725390061_j9ubtm030",
+        "pinName": "2.r",
+        "x": 680.4649139297146,
+        "y": 510.7435752396235
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 316,
+          "y": -73.71719419465174
+        },
+        {
+          "x": 316,
+          "y": 550
+        },
+        {
+          "x": 831.7637261086464,
+          "y": 550
+        }
+      ],
+      "id": "wire-1795725834141",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "pushbutton_1795725396060_1b510re2d",
+        "pinName": "2.r",
+        "x": 831.7637261086464,
+        "y": 520.1190283327875
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 754.6140338494267,
+          "y": 245.54789315426154
+        }
+      ],
+      "id": "wire-1795725927563",
+      "start": {
+        "componentId": "led_1795725450825_rzqcxx4q8",
+        "pinName": "A",
+        "x": 852.444738252008,
+        "y": 245.54789315426154
+      },
+      "end": {
+        "componentId": "resistor_330_1795725512852_4r0sxe6ap",
+        "pinName": "2",
+        "x": 754.6140338494267,
+        "y": 257.2038595065115
+      },
+      "color": "#c37612",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 441.26789615404147,
+          "y": 15.182805805348266
+        },
+        {
+          "x": 441.26789615404147,
+          "y": 342.80082079881095
+        },
+        {
+          "x": 823.7637261086464,
+          "y": 342.80082079881095
+        },
+        {
+          "x": 823.7637261086464,
+          "y": 501.1190283327875
+        }
+      ],
+      "id": "wire-1796048349074",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "A3",
+        "x": 449.26789615404147,
+        "y": 15.182805805348266
+      },
+      "end": {
+        "componentId": "pushbutton_1795725396060_1b510re2d",
+        "pinName": "1.r",
+        "x": 831.7637261086464,
+        "y": 501.1190283327875
+      },
+      "color": "#8b48b6",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 441.26789615404147,
+          "y": 15.182805805348266
+        },
+        {
+          "x": 441.26789615404147,
+          "y": -391.5061991849818
+        },
+        {
+          "x": 844.3952349425898,
+          "y": -391.5061991849818
+        }
+      ],
+      "id": "wire-1796048353200",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "A3",
+        "x": 449.26789615404147,
+        "y": 15.182805805348266
+      },
+      "end": {
+        "componentId": "resistor_10k_1796048326831_l86xfualk",
+        "pinName": "1",
+        "x": 844.3952349425898,
+        "y": -395.3640908927331
+      },
+      "color": "#8b48b6",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 674.9460954832002,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 674.9460954832002,
+          "y": -336.56409089273313
+        }
+      ],
+      "id": "wire-1796048364255",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "resistor_10k_1796048326831_l86xfualk",
+        "pinName": "2",
+        "x": 844.3952349425898,
+        "y": -336.56409089273313
+      },
+      "color": "#c24128",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -492.62877364418335
+        }
+      ],
+      "id": "wire-1796048369299",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "VCC",
+        "x": 249.64740453282516,
+        "y": -492.62877364418335
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 476,
+          "y": -35.617194194651745
+        },
+        {
+          "x": 476,
+          "y": -226
+        },
+        {
+          "x": 274,
+          "y": -226
+        },
+        {
+          "x": 274,
+          "y": -472.91448792989763
+        }
+      ],
+      "id": "wire-1796048374406",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND.1",
+        "x": 449.26789615404147,
+        "y": -35.617194194651745
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "GND",
+        "x": 249.64740453282516,
+        "y": -472.91448792989763
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 485,
+          "y": 2.4828058053482778
+        },
+        {
+          "x": 485,
+          "y": -234
+        },
+        {
+          "x": 266,
+          "y": -234
+        },
+        {
+          "x": 266,
+          "y": -453.2002022156119
+        }
+      ],
+      "id": "wire-1796048379482",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "A4",
+        "x": 449.26789615404147,
+        "y": 2.4828058053482778
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "CS",
+        "x": 249.64740453282516,
+        "y": -453.2002022156119
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -433.4859165013262
+        }
+      ],
+      "id": "wire-1796048384480",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "RST",
+        "x": 249.64740453282516,
+        "y": -433.4859165013262
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 494,
+          "y": 104.08280580534824
+        },
+        {
+          "x": 494,
+          "y": -242
+        },
+        {
+          "x": 258,
+          "y": -242
+        },
+        {
+          "x": 258,
+          "y": -413.77163078704046
+        }
+      ],
+      "id": "wire-1796048388616",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D10",
+        "x": 449.26789615404147,
+        "y": 104.08280580534824
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "D/C",
+        "x": 249.64740453282516,
+        "y": -413.77163078704046
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 503,
+          "y": 65.98280580534828
+        },
+        {
+          "x": 503,
+          "y": -250
+        },
+        {
+          "x": 290,
+          "y": -250
+        },
+        {
+          "x": 290,
+          "y": -394.05734507275474
+        }
+      ],
+      "id": "wire-1796048404961",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D13",
+        "x": 449.26789615404147,
+        "y": 65.98280580534828
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "MOSI",
+        "x": 249.64740453282516,
+        "y": -394.05734507275474
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 298,
+          "y": 15.182805805348266
+        },
+        {
+          "x": 298,
+          "y": -374.3430593584691
+        }
+      ],
+      "id": "wire-1796048410323",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D9",
+        "x": 336.26789615404147,
+        "y": 15.182805805348266
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "SCK",
+        "x": 249.64740453282516,
+        "y": -374.3430593584691
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -354.62877364418335
+        }
+      ],
+      "id": "wire-1796048415969",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "LED",
+        "x": 249.64740453282516,
+        "y": -354.62877364418335
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -295.4859165013262
+        }
+      ],
+      "id": "wire-1796048423035",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047993792_1nq7g5yuv",
+        "pinName": "T_CS",
+        "x": 249.64740453282516,
+        "y": -295.4859165013262
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -124.50186123523821
+        }
+      ],
+      "id": "wire-1796048430073",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "VCC",
+        "x": 249.27167887584767,
+        "y": -124.50186123523821
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 476,
+          "y": -35.617194194651745
+        },
+        {
+          "x": 476,
+          "y": -226
+        },
+        {
+          "x": 274,
+          "y": -226
+        },
+        {
+          "x": 274,
+          "y": -104.78757552095249
+        }
+      ],
+      "id": "wire-1796048437189",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND.1",
+        "x": 449.26789615404147,
+        "y": -35.617194194651745
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "GND",
+        "x": 249.27167887584767,
+        "y": -104.78757552095249
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 306,
+          "y": 53.28280580534826
+        },
+        {
+          "x": 306,
+          "y": -85.07328980666676
+        }
+      ],
+      "id": "wire-1796048444477",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D5",
+        "x": 336.26789615404147,
+        "y": 53.28280580534826
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "CS",
+        "x": 249.27167887584767,
+        "y": -85.07328980666676
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -65.35900409238106
+        }
+      ],
+      "id": "wire-1796048453425",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "RST",
+        "x": 249.27167887584767,
+        "y": -65.35900409238106
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 494,
+          "y": 104.08280580534824
+        },
+        {
+          "x": 494,
+          "y": -242
+        },
+        {
+          "x": 258,
+          "y": -242
+        },
+        {
+          "x": 258,
+          "y": -45.644718378095334
+        }
+      ],
+      "id": "wire-1796048461519",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D10",
+        "x": 449.26789615404147,
+        "y": 104.08280580534824
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "D/C",
+        "x": 249.27167887584767,
+        "y": -45.644718378095334
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 503,
+          "y": 65.98280580534828
+        },
+        {
+          "x": 503,
+          "y": -250
+        },
+        {
+          "x": 290,
+          "y": -250
+        },
+        {
+          "x": 290,
+          "y": -25.930432663809626
+        }
+      ],
+      "id": "wire-1796048469631",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D13",
+        "x": 449.26789615404147,
+        "y": 65.98280580534828
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "MOSI",
+        "x": 249.27167887584767,
+        "y": -25.930432663809626
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 298,
+          "y": 15.182805805348266
+        },
+        {
+          "x": 298,
+          "y": -6.216146949523917
+        }
+      ],
+      "id": "wire-1796048477896",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "D9",
+        "x": 336.26789615404147,
+        "y": 15.182805805348266
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "SCK",
+        "x": 249.27167887584767,
+        "y": -6.216146949523917
+      },
+      "color": "#2563eb",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": 13.498138764761805
+        }
+      ],
+      "id": "wire-1796048486817",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "LED",
+        "x": 249.27167887584767,
+        "y": 13.498138764761805
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [
+        {
+          "x": 467,
+          "y": -48.317194194651734
+        },
+        {
+          "x": 467,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": -218
+        },
+        {
+          "x": 282,
+          "y": 72.64099590761894
+        }
+      ],
+      "id": "wire-1796048494814",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3.1",
+        "x": 449.26789615404147,
+        "y": -48.317194194651734
+      },
+      "end": {
+        "componentId": "pro_ili9488_1796047896746_ujlaudi5f",
+        "pinName": "T_CS",
+        "x": 249.27167887584767,
+        "y": 72.64099590761894
+      },
+      "color": "#c24128",
+      "autoRouted": false
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795724778496_l9wqc80mt-0-3b.g",
+      "start": {
+        "componentId": "pushbutton_1795724778496_l9wqc80mt",
+        "pinName": "2.l",
+        "x": 311.06175334192073,
+        "y": 511.0240536735482
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "3b.g",
+        "x": 313.56372610864645,
+        "y": 510.7190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795724778496_l9wqc80mt-1-10b.g",
+      "start": {
+        "componentId": "pushbutton_1795724778496_l9wqc80mt",
+        "pinName": "2.r",
+        "x": 378.06175334192073,
+        "y": 511.0240536735482
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "10b.g",
+        "x": 380.76372610864644,
+        "y": 510.7190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725384361_x3e47g8jg-0-18b.g",
+      "start": {
+        "componentId": "pushbutton_1795725384361_x3e47g8jg",
+        "pinName": "2.l",
+        "x": 461.40357285278003,
+        "y": 510.7435752396235
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "18b.g",
+        "x": 457.56372610864645,
+        "y": 510.7190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725384361_x3e47g8jg-1-25b.g",
+      "start": {
+        "componentId": "pushbutton_1795725384361_x3e47g8jg",
+        "pinName": "2.r",
+        "x": 528.40357285278,
+        "y": 510.7435752396235
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "25b.g",
+        "x": 524.7637261086464,
+        "y": 510.7190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725390061_j9ubtm030-0-34b.g",
+      "start": {
+        "componentId": "pushbutton_1795725390061_j9ubtm030",
+        "pinName": "2.l",
+        "x": 613.4649139297146,
+        "y": 510.7435752396235
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "34b.g",
+        "x": 611.1637261086464,
+        "y": 510.7190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725390061_j9ubtm030-1-41b.g",
+      "start": {
+        "componentId": "pushbutton_1795725390061_j9ubtm030",
+        "pinName": "2.r",
+        "x": 680.4649139297146,
+        "y": 510.7435752396235
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "41b.g",
+        "x": 678.3637261086465,
+        "y": 510.7190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725396060_1b510re2d-0-50b.f",
+      "start": {
+        "componentId": "pushbutton_1795725396060_1b510re2d",
+        "pinName": "1.l",
+        "x": 764.7637261086464,
+        "y": 501.1190283327875
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "50b.f",
+        "x": 764.7637261086466,
+        "y": 501.1190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725396060_1b510re2d-1-50b.h",
+      "start": {
+        "componentId": "pushbutton_1795725396060_1b510re2d",
+        "pinName": "2.l",
+        "x": 764.7637261086464,
+        "y": 520.1190283327875
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "50b.h",
+        "x": 764.7637261086466,
+        "y": 520.3190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725396060_1b510re2d-2-57b.f",
+      "start": {
+        "componentId": "pushbutton_1795725396060_1b510re2d",
+        "pinName": "1.r",
+        "x": 831.7637261086464,
+        "y": 501.1190283327875
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "57b.f",
+        "x": 831.9637261086464,
+        "y": 501.1190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [],
+      "id": "bbwire-pushbutton_1795725396060_1b510re2d-3-57b.h",
+      "start": {
+        "componentId": "pushbutton_1795725396060_1b510re2d",
+        "pinName": "2.r",
+        "x": 831.7637261086464,
+        "y": 520.1190283327875
+      },
+      "end": {
+        "componentId": "breadboard_1796091319106_ww6g45wqh",
+        "pinName": "57b.h",
+        "x": 831.9637261086464,
+        "y": 520.3190283327874
+      },
+      "color": "#000000",
+      "bb": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 328.26789615404147,
+          "y": -575.8147062358214
+        },
+        {
+          "x": 328.26789615404147,
+          "y": -56.317194194651734
+        },
+        {
+          "x": 336.26789615404147,
+          "y": -56.317194194651734
+        }
+      ],
+      "id": "wire-1796285325877",
+      "start": {
+        "componentId": "slide_switch_1796285248453_59lzk57tz",
+        "pinName": "2",
+        "x": 479.64809947052396,
+        "y": -575.8147062358214
+      },
+      "end": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "SCK",
+        "x": 336.26789615404147,
+        "y": -48.317194194651734
+      },
+      "color": "#087f7b",
+      "autoRouted": true
+    },
+    {
+      "waypoints": [
+        {
+          "x": 300,
+          "y": -575.8147062358214
+        },
+        {
+          "x": 300,
+          "y": -73.71719419465174
+        }
+      ],
+      "id": "wire-1796285328633",
+      "start": {
+        "componentId": "slide_switch_1796285248453_59lzk57tz",
+        "pinName": "1",
+        "x": 470.14809947052396,
+        "y": -575.8147062358214
+      },
+      "end": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "color": "#334155",
+      "autoRouted": false
+    },
+    {
+      "id": "campus-camera-wire-0",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3",
+        "x": 336.26789615404147,
+        "y": -99.11719419465173
+      },
+      "end": {
+        "componentId": "campus-ntc",
+        "pinName": "VCC",
+        "x": 835,
+        "y": -230
+      },
+      "color": "#c24128",
+      "waypoints": [
+        {
+          "x": 310,
+          "y": -99.11719419465173
+        },
+        {
+          "x": 310,
+          "y": -230
+        }
+      ],
+      "autoRouted": false
+    },
+    {
+      "id": "campus-camera-wire-1",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "campus-ntc",
+        "pinName": "GND",
+        "x": 835,
+        "y": -211
+      },
+      "color": "#334155",
+      "waypoints": [
+        {
+          "x": 318,
+          "y": -73.71719419465174
+        },
+        {
+          "x": 318,
+          "y": -211
+        }
+      ],
+      "autoRouted": false
+    },
+    {
+      "id": "campus-camera-wire-2",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "A2",
+        "x": 449.26789615404147,
+        "y": 27.882805805348255
+      },
+      "end": {
+        "componentId": "campus-ntc",
+        "pinName": "OUT",
+        "x": 835,
+        "y": -220
+      },
+      "color": "#087f7b",
+      "waypoints": [
+        {
+          "x": 588,
+          "y": 27.882805805348255
+        },
+        {
+          "x": 588,
+          "y": -220
+        }
+      ],
+      "autoRouted": false
+    },
+    {
+      "id": "campus-camera-wire-3",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "3V3",
+        "x": 336.26789615404147,
+        "y": -99.11719419465173
+      },
+      "end": {
+        "componentId": "campus-huskylens",
+        "pinName": "VCC",
+        "x": 864,
+        "y": -527
+      },
+      "color": "#c24128",
+      "waypoints": [
+        {
+          "x": 300,
+          "y": -99.11719419465173
+        },
+        {
+          "x": 300,
+          "y": -527
+        }
+      ],
+      "autoRouted": false
+    },
+    {
+      "id": "campus-camera-wire-4",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "GND",
+        "x": 336.26789615404147,
+        "y": -73.71719419465174
+      },
+      "end": {
+        "componentId": "campus-huskylens",
+        "pinName": "GND",
+        "x": 864,
+        "y": -541
+      },
+      "color": "#334155",
+      "waypoints": [
+        {
+          "x": 292,
+          "y": -73.71719419465174
+        },
+        {
+          "x": 292,
+          "y": -541
+        }
+      ],
+      "autoRouted": false
+    },
+    {
+      "id": "campus-camera-wire-5",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "SDA",
+        "x": 336.26789615404147,
+        "y": -22.917194194651728
+      },
+      "end": {
+        "componentId": "campus-huskylens",
+        "pinName": "SDA",
+        "x": 864,
+        "y": -569
+      },
+      "color": "#087f7b",
+      "waypoints": [
+        {
+          "x": 284,
+          "y": -22.917194194651728
+        },
+        {
+          "x": 284,
+          "y": -569
+        }
+      ],
+      "autoRouted": false
+    },
+    {
+      "id": "campus-camera-wire-6",
+      "start": {
+        "componentId": "dfrobot-firebeetle2-esp32e",
+        "pinName": "SCL",
+        "x": 336.26789615404147,
+        "y": -35.617194194651745
+      },
+      "end": {
+        "componentId": "campus-huskylens",
+        "pinName": "SCL",
+        "x": 864,
+        "y": -555
+      },
+      "color": "#087f7b",
+      "waypoints": [
+        {
+          "x": 276,
+          "y": -35.617194194651745
+        },
+        {
+          "x": 276,
+          "y": -555
+        }
+      ],
+      "autoRouted": false
+    }
+  ],
+  "activeBoardId": "dfrobot-firebeetle2-esp32e"
+}
