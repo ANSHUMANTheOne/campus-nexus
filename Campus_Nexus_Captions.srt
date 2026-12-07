@@ -207,21 +207,33 @@ console starts its fifteen second countdown
 The load turns off
 
 53
-00:02:28,103 --> 00:02:31,382
-Campus Nexus brings classroom readings lighting
+00:02:28,103 --> 00:02:31,111
+The circuit classroom console and entire
 
 54
-00:02:31,402 --> 00:02:34,346
-estimates and room controls into one
+00:02:31,131 --> 00:02:33,508
+three-dimensional classroom were all built in
 
 55
-00:02:34,366 --> 00:02:37,281
-clear view Start with existing equipment
+00:02:33,528 --> 00:02:34,330
+Velxio
 
 56
-00:02:37,626 --> 00:02:40,312
-Understand its use Make every classroom
+00:02:36,103 --> 00:02:39,382
+Campus Nexus brings classroom readings lighting
 
 57
-00:02:40,332 --> 00:02:40,799
+00:02:39,402 --> 00:02:42,346
+estimates and room controls into one
+
+58
+00:02:42,366 --> 00:02:45,281
+clear view Start with existing equipment
+
+59
+00:02:45,626 --> 00:02:48,312
+Understand its use Make every classroom
+
+60
+00:02:48,332 --> 00:02:48,799
 count
