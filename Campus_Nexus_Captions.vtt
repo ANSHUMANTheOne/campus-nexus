@@ -1,241 +1,193 @@
 WEBVTT
 
 1
-00:00:00.090 --> 00:00:02.957
-Campus Nexus A working classroom circuit
+00:00:01.352 --> 00:00:02.572
+The classroom emptied.
 
 2
-00:00:02.977 --> 00:00:06.075
-prototype that connects everyday equipment into
+00:00:02.815 --> 00:00:03.932
+The fan kept running.
 
 3
-00:00:06.095 --> 00:00:07.329
-one clear view
+00:00:04.175 --> 00:00:07.413
+I wanted our school’s existing technology to work together.
 
 4
-00:00:09.103 --> 00:00:11.793
-A prominent clock spans two screens
+00:00:08.100 --> 00:00:13.001
+Campus Nexus connects everyday classroom equipment into one clear view,
 
 5
-00:00:12.080 --> 00:00:14.680
-with local controls always within reach
+00:00:13.433 --> 00:00:15.386
+built around what is already there.
 
 6
-00:00:17.090 --> 00:00:20.631
-Data brings temperature ambient light power
+00:00:16.090 --> 00:00:19.475
+Two three-point-five-inch screens share a spanning clock.
 
 7
-00:00:20.802 --> 00:00:22.048
-and energy into view
+00:00:19.728 --> 00:00:24.152
+Data opens temperature, brightness, simulated power and energy.
 
 8
-00:00:23.103 --> 00:00:24.543
-Back returns to the clock
+00:00:24.416 --> 00:00:25.428
+Back returns to time.
 
 9
-00:00:26.095 --> 00:00:28.362
-The FireBeetle runs the firmware and
+00:00:26.103 --> 00:00:30.103
+Firmware supports classroom-targeted notices, priority and expiry.
 
 10
-00:00:28.382 --> 00:00:30.626
-coordinates every connected component
+00:00:30.334 --> 00:00:31.207
+Back dismisses them.
 
 11
-00:00:31.078 --> 00:00:33.869
-Two displays share SPI wiring with
+00:00:31.417 --> 00:00:33.467
+Red means a fire-drill demonstration.
 
 12
-00:00:33.889 --> 00:00:35.658
-separate controls for each panel
+00:00:34.084 --> 00:00:35.187
+Lift the enclosure.
 
 13
-00:00:36.103 --> 00:00:38.403
-The thermistor and ten kilo ohm
+00:00:35.439 --> 00:00:37.658
+Separate the screens and controller.
 
 14
-00:00:38.423 --> 00:00:40.404
-resistor provide the temperature reading
+00:00:37.922 --> 00:00:41.400
+The FireBeetle coordinates the connected parts on the breadboard.
 
 15
-00:00:41.116 --> 00:00:43.570
-The light sensor measures the brightness
+00:00:42.064 --> 00:00:43.929
+The two displays share SPI,
 
 16
-00:00:43.590 --> 00:00:44.966
-inside the classroom
+00:00:44.130 --> 00:00:45.398
+with independent chip selects.
 
 17
-00:00:46.103 --> 00:00:47.913
-The door contact signals when the
+00:00:45.581 --> 00:00:47.501
+The saved circuit shows the actual wiring.
 
 18
-00:00:47.933 --> 00:00:49.644
-door opens and closes
+00:00:48.064 --> 00:00:51.378
+A thermistor and ten-kilo-ohm resistor form the temperature divider.
 
 19
-00:00:51.116 --> 00:00:53.751
-HuskyLens connects the vision interface to
+00:00:51.567 --> 00:00:53.498
+The light sensor reports ambient brightness.
 
 20
-00:00:53.771 --> 00:00:55.237
-the occupancy check
+00:00:54.068 --> 00:00:55.445
+The door contact requests a check.
 
 21
-00:00:56.083 --> 00:00:58.403
-The buttons provide direct control including
+00:00:55.614 --> 00:00:58.511
+HuskyLens supplies the vision interface over I-squared-C.
 
 22
-00:00:58.423 --> 00:01:00.675
-Data Room Empty and Back
+00:00:59.072 --> 00:01:00.416
+A knob simulates power.
 
 23
-00:01:01.103 --> 00:01:03.325
-The potentiometer supplies a test power
+00:01:00.680 --> 00:01:03.415
+The LED represents the switched load.
 
 24
-00:01:03.345 --> 00:01:04.721
-reading for the smartboard
+00:01:04.092 --> 00:01:05.183
+The student enters.
 
 25
-00:01:06.103 --> 00:01:08.458
-The LED represents the controlled load
+00:01:05.444 --> 00:01:06.788
+The door requests a check.
 
 26
-00:01:08.784 --> 00:01:10.417
-Its resistor limits current
+00:01:07.038 --> 00:01:09.814
+With someone seated, the room remains in use.
 
 27
-00:01:11.084 --> 00:01:12.672
-Breadboard and wiring bring it together
+00:01:10.076 --> 00:01:12.413
+Then the student leaves and closes the door.
 
 28
-00:01:12.872 --> 00:01:14.965
-Contest parts total ninety eight dollars
+00:01:13.089 --> 00:01:17.750
+A clear result starts the full fifteen-second demonstration countdown.
 
 29
-00:01:14.996 --> 00:01:15.704
-twenty cents
+00:01:18.051 --> 00:01:20.926
+Only after that delay does the demo load switch off.
 
 30
-00:01:16.116 --> 00:01:17.861
-The door opens A check is
+00:01:30.102 --> 00:01:32.288
+A person staying prevents shutoff.
 
 31
-00:01:17.881 --> 00:01:19.953
-requested as the student enters
+00:01:32.577 --> 00:01:34.597
+Re-entry or Back cancels it.
 
 32
-00:01:22.103 --> 00:01:23.733
-The student takes a seat The
+00:01:34.872 --> 00:01:38.436
+An uncertain or unavailable result keeps power on.
 
 33
-00:01:23.753 --> 00:01:25.846
-classroom continues operating while it is
+00:01:40.102 --> 00:01:42.301
+The website brings classroom maps,
 
 34
-00:01:25.866 --> 00:01:26.610
-in use
+00:01:42.449 --> 00:01:46.663
+energy comparisons and voluntary wellbeing into one clear view.
 
 35
-00:01:29.090 --> 00:01:31.222
-During a lesson the teacher switches
+00:01:51.102 --> 00:01:55.355
+Calibrate lights on and off in both daylight and dim conditions.
 
 36
-00:01:31.242 --> 00:01:32.456
-the classroom lights on
+00:01:56.077 --> 00:01:58.603
+Six eighteen-watt fixtures, running for two hours,
 
 37
-00:01:34.602 --> 00:01:37.892
-The brightness sensor responds Calibrated readings
+00:01:58.695 --> 00:02:01.481
+give an estimated zero point two one six kilowatt hours.
 
 38
-00:01:37.983 --> 00:01:40.100
-identify the lights as on
+00:02:02.094 --> 00:02:03.954
+Lights off: the total holds.
 
 39
-00:01:41.155 --> 00:01:43.454
-For six eighteen watt fixtures two
+00:02:04.222 --> 00:02:05.435
+No energy is added.
 
 40
-00:01:43.474 --> 00:01:45.461
-hours of on-time adds zero point
+00:02:06.073 --> 00:02:09.832
+Daylight overlap or stale data makes the light status uncertain.
 
 41
-00:01:45.600 --> 00:01:47.768
-two one six kilowatt hours
+00:02:10.059 --> 00:02:12.454
+Counting pauses, including offline time.
 
 42
-00:01:49.103 --> 00:01:50.617
-Switch the lights off and the
+00:02:13.124 --> 00:02:15.471
+Fresh, clear readings resume the estimate.
 
 43
-00:01:50.637 --> 00:01:51.580
-total holds
+00:02:16.102 --> 00:02:21.375
+The circuit, console and entire three-dimensional classroom were built in Velxio.
 
 44
-00:01:53.577 --> 00:01:56.457
-If daylight overlaps the calibration the
+00:02:21.689 --> 00:02:24.258
+One connected idea, brought to life.
 
 45
-00:01:56.477 --> 00:01:58.412
-estimate waits for a clear reading
+00:02:25.089 --> 00:02:26.255
+Connect the classroom.
 
 46
-00:01:59.603 --> 00:02:01.606
-When a clear reading returns the
+00:02:26.531 --> 00:02:27.735
+Measure the impact.
 
 47
-00:02:01.626 --> 00:02:02.982
-estimate resumes
+00:02:28.010 --> 00:02:31.191
+Start with existing equipment, understand its use,
 
 48
-00:02:05.090 --> 00:02:06.994
-Now the student stands walks out
-
-49
-00:02:07.384 --> 00:02:08.566
-and closes the door
-
-50
-00:02:11.103 --> 00:02:12.642
-Once the room is clear the
-
-51
-00:02:12.662 --> 00:02:15.675
-console starts its fifteen second countdown
-
-52
-00:02:26.103 --> 00:02:27.286
-The load turns off
-
-53
-00:02:28.103 --> 00:02:31.111
-The circuit classroom console and entire
-
-54
-00:02:31.131 --> 00:02:33.508
-three-dimensional classroom were all built in
-
-55
-00:02:33.528 --> 00:02:34.330
-Velxio
-
-56
-00:02:36.103 --> 00:02:39.382
-Campus Nexus brings classroom readings lighting
-
-57
-00:02:39.402 --> 00:02:42.346
-estimates and room controls into one
-
-58
-00:02:42.366 --> 00:02:45.281
-clear view Start with existing equipment
-
-59
-00:02:45.626 --> 00:02:48.312
-Understand its use Make every classroom
-
-60
-00:02:48.332 --> 00:02:48.799
-count
+00:02:31.327 --> 00:02:33.245
+and make every classroom count.

@@ -16,7 +16,7 @@ No build step is required. `.nojekyll` preserves the static assets unchanged.
 - Two-floor campus map with sample classrooms and readings.
 - Separate simulated smartboard energy and estimated lighting energy.
 - Four-point light calibration, per-class fixture settings, uncertainty pauses.
-- Updated 172-second film, English captions, and video/project downloads.
+- Cinematic 156-second film with original music, English captions, and video/project downloads.
 
 ## Data and hosting
 
