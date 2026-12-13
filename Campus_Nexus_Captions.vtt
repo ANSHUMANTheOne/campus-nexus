@@ -93,101 +93,105 @@ A knob simulates power.
 The LED represents the switched load.
 
 24
-00:01:04.092 --> 00:01:05.183
-The student enters.
+00:01:04.097 --> 00:01:07.113
+The magnetic contact separates as the door opens.
 
 25
-00:01:05.444 --> 00:01:06.788
-The door requests a check.
+00:01:07.393 --> 00:01:09.270
+That requests a presence check.
 
 26
-00:01:07.038 --> 00:01:09.814
-With someone seated, the room remains in use.
+00:01:09.562 --> 00:01:12.469
+Person detected: the controller keeps the load on.
 
 27
-00:01:10.076 --> 00:01:12.413
-Then the student leaves and closes the door.
+00:01:12.749 --> 00:01:16.467
+When the student leaves, the door closes and another check runs.
 
 28
-00:01:13.089 --> 00:01:17.750
-A clear result starts the full fifteen-second demonstration countdown.
+00:01:16.747 --> 00:01:19.824
+With no one remaining, the room is marked clear.
 
 29
-00:01:18.051 --> 00:01:20.926
-Only after that delay does the demo load switch off.
+00:01:20.079 --> 00:01:22.393
+Then the fifteen-second countdown begins.
 
 30
-00:01:30.102 --> 00:01:32.288
-A person staying prevents shutoff.
+00:01:23.102 --> 00:01:27.087
+That delay gives anyone returning time to cancel the countdown.
 
 31
-00:01:32.577 --> 00:01:34.597
-Re-entry or Back cancels it.
+00:01:40.102 --> 00:01:42.288
+A person staying prevents shutoff.
 
 32
-00:01:34.872 --> 00:01:38.436
-An uncertain or unavailable result keeps power on.
+00:01:42.577 --> 00:01:44.597
+Re-entry or Back cancels it.
 
 33
-00:01:40.102 --> 00:01:42.301
-The website brings classroom maps,
+00:01:44.872 --> 00:01:48.436
+An uncertain or unavailable result keeps power on.
 
 34
-00:01:42.449 --> 00:01:46.663
-energy comparisons and voluntary wellbeing into one clear view.
+00:01:50.102 --> 00:01:52.301
+The website brings classroom maps,
 
 35
-00:01:51.102 --> 00:01:55.355
-Calibrate lights on and off in both daylight and dim conditions.
+00:01:52.449 --> 00:01:56.663
+energy comparisons and voluntary wellbeing into one clear view.
 
 36
-00:01:56.077 --> 00:01:58.603
-Six eighteen-watt fixtures, running for two hours,
+00:02:01.102 --> 00:02:05.355
+Calibrate lights on and off in both daylight and dim conditions.
 
 37
-00:01:58.695 --> 00:02:01.481
-give an estimated zero point two one six kilowatt hours.
+00:02:06.077 --> 00:02:08.603
+Six eighteen-watt fixtures, running for two hours,
 
 38
-00:02:02.094 --> 00:02:03.954
-Lights off: the total holds.
+00:02:08.695 --> 00:02:11.481
+give an estimated zero point two one six kilowatt hours.
 
 39
-00:02:04.222 --> 00:02:05.435
-No energy is added.
+00:02:12.094 --> 00:02:13.954
+Lights off: the total holds.
 
 40
-00:02:06.073 --> 00:02:09.832
-Daylight overlap or stale data makes the light status uncertain.
+00:02:14.222 --> 00:02:15.435
+No energy is added.
 
 41
-00:02:10.059 --> 00:02:12.454
-Counting pauses, including offline time.
+00:02:16.073 --> 00:02:19.832
+Daylight overlap or stale data makes the light status uncertain.
 
 42
-00:02:13.124 --> 00:02:15.471
-Fresh, clear readings resume the estimate.
+00:02:20.059 --> 00:02:22.454
+Counting pauses, including offline time.
 
 43
-00:02:16.102 --> 00:02:21.375
-The circuit, console and entire three-dimensional classroom were built in Velxio.
+00:02:23.124 --> 00:02:25.471
+Fresh, clear readings resume the estimate.
 
 44
-00:02:21.689 --> 00:02:24.258
-One connected idea, brought to life.
+00:02:26.102 --> 00:02:31.375
+The circuit, console and entire three-dimensional classroom were built in Velxio.
 
 45
-00:02:25.089 --> 00:02:26.255
-Connect the classroom.
+00:02:31.689 --> 00:02:34.258
+One connected idea, brought to life.
 
 46
-00:02:26.531 --> 00:02:27.735
-Measure the impact.
+00:02:35.089 --> 00:02:36.255
+Connect the classroom.
 
 47
-00:02:28.010 --> 00:02:31.191
-Start with existing equipment, understand its use,
+00:02:36.531 --> 00:02:37.735
+Measure the impact.
 
 48
-00:02:31.327 --> 00:02:33.245
+00:02:38.010 --> 00:02:41.191
+Start with existing equipment, understand its use,
+
+49
+00:02:41.327 --> 00:02:43.245
 and make every classroom count.
